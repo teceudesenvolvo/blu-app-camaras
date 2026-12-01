@@ -2,7 +2,7 @@
   "expo": {
     "name": "CM Paraipaba",
     "slug": "cm-paraipaba",
-    "version": "2.0.5",
+    "version": "2.0.6",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -32,7 +32,7 @@
     },
     "android": {
       "package": "com.blutecnologias.appcamara",
-      "versionCode": 1,
+      "versionCode": 2,
       "googleServicesFile": "./services/firebase/paraipaba/google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#ECECEC",
@@ -66,7 +66,11 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "A Câmara usa sua localização somente enquanto você solicita, para preencher o endereço de uma demanda."
+          "locationWhenInUsePermission": "A localização é usada para preencher endereços e, durante um alerta de pânico, para compartilhar sua posição com o contato de confiança.",
+          "locationAlwaysAndWhenInUsePermission": "Durante um alerta do botão do pânico, sua localização será compartilhada com seu contato de confiança por até 4 horas, mesmo com o aplicativo em segundo plano.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ]
     ],

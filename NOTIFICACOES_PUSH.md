@@ -48,10 +48,14 @@ Usuário recebe a push notification
 ### 4. **Botão do Pânico** (`handlePanicAlert`)
 - **Trigger**: Criação em `panic-alerts/{alertId}`
 - **Ações**:
-  - Envia email para contato de confiança
-  - Envia push notification para contato
-  - Busca otimizada por email
-- **Dados enviados**: `{ screen: 'PanicLocation', lat, lng, victimName }`
+  - Mantém o alerta disponível no painel administrativo da Procuradoria da Mulher, mesmo sem contato de confiança cadastrado
+  - Envia notificação push aos perfis com acesso administrativo à Procuradoria da Mulher e aos administradores, desde que o módulo esteja ativo para o app
+  - Envia e-mail para o contato de confiança e notificação no app quando o contato já possui cadastro
+  - Com permissão de localização “Sempre”, publica a posição do celular em segundo plano a cada 5 segundos por até 4 horas; a tarefa local e uma função agendada encerram o compartilhamento ao atingir o limite
+  - Replica a última posição no perfil do contato para que o mapa acompanhe a atualização sem conceder acesso amplo ao alerta
+- **Dados enviados à equipe**: `{ screen: 'AdminProcuradoria', type: 'panic-alert', alertId, lat, lng, victimName }`
+- **Convite do contato**: ao salvar e-mail e telefone, a função `onTrustedContactWritten` envia os links de download definidos por `APP_STORE_IOS_URL` e `APP_STORE_ANDROID_URL`. O app mostra o estado do envio e permite reenviar em caso de falha.
+- **Limitação do sistema**: iOS e Android podem reduzir a frequência ou interromper a localização em segundo plano devido a sinal, economia de bateria, encerramento forçado do app ou alteração das permissões. A tela mostra o horário da última posição recebida.
 
 ### 5. **Email Genérico** (`sendMailOnNewRequest`)
 - **Trigger**: Criação em `mail/{mailId}`

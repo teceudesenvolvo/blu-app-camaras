@@ -2,7 +2,7 @@ import chamberConfig from '../config';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Location from 'expo-location';
-import { addDoc, collection, doc, onSnapshot, serverTimestamp } from 'firebase/firestore';
+import { addDoc, collection, doc, onSnapshot, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert } from 'react-native';
 import styled from 'styled-components/native';
@@ -14,6 +14,7 @@ import {
   PortalScreenHeader,
 } from '../components/PortalScaffold';
 import { AuthContext } from '../context/AuthContext';
+import { startPanicLocationTracking } from '../services/panicLocationTask';
 import { portalGradients, portalTheme } from '../styles/portalTheme';
 
 const flavorId = chamberConfig.flavorId;
@@ -160,7 +161,7 @@ export default function ProcuradoriaScreen({ navigation }) {
   const handlePanic = async () => {
     Alert.alert(
       "CONFIRMAR ALERTA",
-      "Você tem certeza que deseja acionar o botão do pânico? Isso enviará sua localização para o seu contato de confiança.",
+      "O alerta enviará sua localização atual e tentará atualizá-la a cada 5 segundos por até 4 horas, inclusive com o aplicativo em segundo plano.",
       [
         { text: "Cancelar", style: "cancel" },
         {
@@ -168,11 +169,16 @@ export default function ProcuradoriaScreen({ navigation }) {
           onPress: async () => {
             setPanicLoading(true);
             try {
-              const { status } = await Location.requestForegroundPermissionsAsync();
-              if (status !== 'granted') {
-                Alert.alert("Erro", "Permissão de localização negada. O alerta não pôde ser enviado.");
+              let foregroundPermission = await Location.getForegroundPermissionsAsync();
+              if (foregroundPermission.status !== 'granted') {
+                foregroundPermission = await Location.requestForegroundPermissionsAsync();
+              }
+              if (foregroundPermission.status !== 'granted') {
+                Alert.alert("Localização necessária", "Permita o acesso à localização para enviar o alerta de pânico.");
                 return;
               }
+
+              const backgroundPermission = await Location.getBackgroundPermissionsAsync();
 
               const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
               let address = "Localização via GPS";
@@ -190,16 +196,31 @@ export default function ProcuradoriaScreen({ navigation }) {
                 console.log('Erro reverse geocode', e);
               }
 
-              await addDoc(collection(firestore, 'panic-alerts'), {
+              const expiresAt = Date.now() + 4 * 60 * 60 * 1000;
+              const alertRef = await addDoc(collection(firestore, 'panic-alerts'), {
                 flavorId,
                 userId: user.uid,
                 lat: location.coords.latitude,
                 lng: location.coords.longitude,
                 address,
                 timestamp: serverTimestamp(),
+                locationUpdatedAt: serverTimestamp(),
+                trackingUntil: new Date(expiresAt),
+                trackingStatus: backgroundPermission.status === 'granted' ? 'active' : 'permission_missing',
               });
 
-              Alert.alert("ENVIADO", "Seu pedido de socorro foi enviado com sucesso para o seu contato de confiança.");
+              if (backgroundPermission.status === 'granted') {
+                try {
+                  await startPanicLocationTracking(alertRef.id, expiresAt);
+                  Alert.alert("ALERTA ENVIADO", "Sua localização foi enviada e será atualizada por até 4 horas enquanto o acesso “Sempre” estiver permitido e o sistema operacional mantiver o rastreamento ativo.");
+                } catch (trackingError) {
+                  console.error('Não foi possível iniciar o rastreamento do alerta:', trackingError);
+                  await updateDoc(alertRef, { trackingStatus: 'interrupted' });
+                  Alert.alert("ALERTA ENVIADO", "Sua localização atual foi enviada, mas não foi possível iniciar as atualizações em segundo plano. Verifique a permissão de localização “Sempre” nos Ajustes.");
+                }
+              } else {
+                Alert.alert("ALERTA ENVIADO", "Sua localização atual foi enviada. Para compartilhar novas posições por até 4 horas, ative o acesso à localização “Sempre” no cadastro do contato de confiança.");
+              }
             } catch (error) {
               console.error(error);
               Alert.alert("Erro", "Houve um problema ao acionar o pânico. Tente novamente.");

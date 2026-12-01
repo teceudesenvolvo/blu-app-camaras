@@ -70,12 +70,14 @@ const SERVICES = [
   { module: 'vereadores', screen: 'Vereadores', icon: 'person-outline', title: 'Vereadores', description: 'Conheça os parlamentares.' },
   { module: 'noticias', screen: 'Noticias', icon: 'newspaper-outline', title: 'Notícias', description: 'Publicações de {{nomeCurto}}.' },
   { module: 'tvCamara', screen: 'TvCamara', icon: 'tv-outline', title: 'TV Câmara', description: 'Vídeos e transmissões.' },
+  { module: 'radioWeb', screen: 'RadioCamara', icon: 'radio', title: 'Rádio Câmara', description: 'Ouça a transmissão ao vivo e confira a programação.' },
   { module: 'protocolo', screen: 'Protocolo', icon: 'folder-open-outline', title: 'Protocolo e Processos', description: 'Acompanhe processos e pendências.' },
   { module: 'agendaVereadores', screen: 'GabineteVereador', icon: 'calendar-outline', title: 'Gabinete Vereador', description: 'Demandas e agenda do gabinete.' },
   { module: 'juridico', screen: 'AtendimentoJuridico', icon: 'briefcase-outline', title: 'Atendimento Jurídico', description: 'Orientações e solicitações jurídicas.' },
   { module: 'escolaParlamento', screen: 'EscolaParlamento', icon: 'school-outline', title: 'Escola do Parlamento', description: 'Cursos e formação legislativa.' },
   { module: 'procon', screen: 'Procon', icon: 'shield-checkmark-outline', title: 'PROCON', description: 'Reclamações e agendamentos.' },
   { module: 'recepcao', screen: 'AdminRecepcao', icon: 'qr-code-outline', title: 'Recepção', description: 'Leia QR Codes e confirme agendamentos.', adminOnly: true },
+  { module: 'whatsapp', screen: 'AdminWhatsApp', icon: 'logo-whatsapp', title: 'Gestão do WhatsApp', description: 'Acompanhe conversas e solicitações recebidas.', adminOnly: true },
 ];
 
 export default function AtendimentosScreen({ navigation }) {

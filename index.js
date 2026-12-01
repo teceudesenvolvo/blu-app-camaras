@@ -1,4 +1,5 @@
 import { registerRootComponent } from 'expo';
+import './src/services/panicLocationTask';
 import App from './App';
 
 // registerRootComponent garante que o ambiente (Expo Go ou Native) 

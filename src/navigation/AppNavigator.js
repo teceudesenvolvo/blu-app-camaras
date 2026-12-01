@@ -25,6 +25,7 @@ import HomeScreen from '../screens/Home';
 import PerfilScreen from '../screens/PerfilScreen';
 import ProcuradoriaScreen from '../screens/ProcuradoriaScreen';
 import TvCamaraScreen from '../screens/TvCamaraScreen';
+import RadioCamaraScreen from '../screens/RadioCamaraScreen';
 
 // 2. Telas Internas (Escondem a BottomBar)
 import AtendimentoJuridicoScreen from '../screens/AtendimentoJuridicoScreen';
@@ -90,6 +91,7 @@ import AdminProconScreen from '../screens/AdminProconScreen';
 import AdminRecepcaoScreen from '../screens/AdminRecepcaoScreen';
 import AdminRecepcaoConfirmacaoScreen from '../screens/AdminRecepcaoConfirmacaoScreen';
 import AdminTvCamaraScreen from '../screens/AdminTvCamaraScreen';
+import AdminWhatsAppScreen from '../screens/AdminWhatsAppScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -121,6 +123,7 @@ const guardedScreens = {
     Piel: guardScreen(PielScreen, 'piel'),
     Procuradoria: guardScreen(ProcuradoriaScreen, 'procuradoria'),
     TvCamara: guardScreen(TvCamaraScreen, 'tvCamara'),
+    RadioCamara: guardScreen(RadioCamaraScreen, 'radioWeb'),
     AtendimentoJuridico: guardScreen(AtendimentoJuridicoScreen, 'juridico'),
     OuvidoriaMunicipal: guardScreen(OuvidoriaMunicipalScreen, 'ouvidoria'),
     BalcaoCidadao: guardScreen(BalcaoCidadaoScreen, 'balcao'),
@@ -159,6 +162,13 @@ const getNotificationRoute = (data = {}) => {
         return {
             name: 'TvCamara',
             params: { videoId: data.videoId },
+        };
+    }
+
+    if (data.screen === 'AdminProcuradoria') {
+        return {
+            name: 'AdminProcuradoria',
+            params: { alertId: data.alertId },
         };
     }
 
@@ -527,6 +537,7 @@ function NavigationContent() {
                     <Stack.Screen name="Piel" component={guardedScreens.Piel} />
                     <Stack.Screen name="Procuradoria" component={guardedScreens.Procuradoria} />
                     <Stack.Screen name="TvCamara" component={guardedScreens.TvCamara} />
+                    <Stack.Screen name="RadioCamara" component={guardedScreens.RadioCamara} />
                     <Stack.Screen name="AtendimentoJuridico" component={guardedScreens.AtendimentoJuridico} />
                     <Stack.Screen name="OuvidoriaMunicipal" component={guardedScreens.OuvidoriaMunicipal} />
                     <Stack.Screen name="BalcaoCidadao" component={guardedScreens.BalcaoCidadao} />
@@ -557,7 +568,7 @@ function NavigationContent() {
                     <Stack.Screen name="AdminRecepcaoConfirmacao" component={AdminRecepcaoConfirmacaoScreen} />
                     <Stack.Screen name="PanicLocation" component={guardedScreens.PanicLocation} />
                     {Object.entries(ADMIN_ROUTE_MODULES).map(([name, moduleId]) => (
-                        <Stack.Screen key={name} name={name} component={name === 'AdminBalcao' ? AdminBalcaoScreen : name === 'AdminVereadores' ? AdminVereadoresScreen : name === 'AdminPiel' ? AdminPielScreen : name === 'AdminProcuradoria' ? AdminProcuradoriaScreen : name === 'AdminGabinete' ? AdminGabineteScreen : name === 'AdminAvaliacoes' ? AdminAvaliacoesScreen : name === 'AdminOuvidoria' ? AdminOuvidoriaScreen : name === 'AdminProcon' ? AdminProconScreen : name === 'AdminRecepcao' ? AdminRecepcaoScreen : name === 'AdminTvCamara' ? AdminTvCamaraScreen : name === 'AdminNoticias' ? AdminNoticiasScreen : name === 'AdminProtocolo' ? AdminProtocoloScreen : name === 'AdminContratos' ? AdminContratosScreen : name === 'AdminAlmoxarifado' ? AdminAlmoxarifadoScreen : name === 'AdminPatrimonio' ? AdminPatrimonioScreen : name === 'AdminManutencao' ? AdminManutencaoScreen : name === 'AdminFrotas' ? AdminFrotasScreen : name === 'AdminLegislativo' ? AdminLegislativoScreen : name === 'AdminEsic' ? AdminEsicScreen : name === 'AdminJuridico' ? AdminJuridicoScreen : name === 'AdminMicroempreendedor' ? AdminMicroempreendedorScreen : name === 'AdminMensagens' ? AdminMensagensScreen : AdminModuleScreen} initialParams={{ moduleId }} />
+                        <Stack.Screen key={name} name={name} component={name === 'AdminWhatsApp' ? AdminWhatsAppScreen : name === 'AdminBalcao' ? AdminBalcaoScreen : name === 'AdminVereadores' ? AdminVereadoresScreen : name === 'AdminPiel' ? AdminPielScreen : name === 'AdminProcuradoria' ? AdminProcuradoriaScreen : name === 'AdminGabinete' ? AdminGabineteScreen : name === 'AdminAvaliacoes' ? AdminAvaliacoesScreen : name === 'AdminOuvidoria' ? AdminOuvidoriaScreen : name === 'AdminProcon' ? AdminProconScreen : name === 'AdminRecepcao' ? AdminRecepcaoScreen : name === 'AdminTvCamara' ? AdminTvCamaraScreen : name === 'AdminNoticias' ? AdminNoticiasScreen : name === 'AdminProtocolo' ? AdminProtocoloScreen : name === 'AdminContratos' ? AdminContratosScreen : name === 'AdminAlmoxarifado' ? AdminAlmoxarifadoScreen : name === 'AdminPatrimonio' ? AdminPatrimonioScreen : name === 'AdminManutencao' ? AdminManutencaoScreen : name === 'AdminFrotas' ? AdminFrotasScreen : name === 'AdminLegislativo' ? AdminLegislativoScreen : name === 'AdminEsic' ? AdminEsicScreen : name === 'AdminJuridico' ? AdminJuridicoScreen : name === 'AdminMicroempreendedor' ? AdminMicroempreendedorScreen : name === 'AdminMensagens' ? AdminMensagensScreen : AdminModuleScreen} initialParams={{ moduleId }} />
                     ))}
                 </>
             )}

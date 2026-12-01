@@ -121,6 +121,13 @@ const getNotificationRoute = (notification = {}) => {
     };
   }
 
+  if (data.screen === 'AdminProcuradoria') {
+    return {
+      name: 'AdminProcuradoria',
+      params: { alertId: data.alertId },
+    };
+  }
+
   if (data.screen === 'NoticiaDetalhe' || data.type === 'news') {
     return {
       name: 'NoticiaDetalhe',
@@ -152,6 +159,10 @@ const getNotificationRoute = (notification = {}) => {
 
 function getNotificationIcon(notification) {
   const data = notification.data || {};
+
+  if (data.type === 'panic-alert') {
+    return { icon: 'alarm-light-outline', color: '#dc2626', bg: 'rgba(220, 38, 38, 0.12)' };
+  }
 
   if (data.type === 'service-evaluation' || notification.source === 'service-evaluation') {
     return { icon: 'star-outline', color: '#b45309', bg: 'rgba(245, 158, 11, 0.12)' };

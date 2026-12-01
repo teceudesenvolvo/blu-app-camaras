@@ -116,6 +116,7 @@ const HOME_ACTIONS = {
   balcao: { screen: 'BalcaoCidadao', icon: 'book-open-variant', label: 'Balcão', gradient: ['#0f766e', '#22c55e'] },
   piel: { screen: 'Piel', icon: 'card-account-details', label: 'PIEL', gradient: ['#f59e0b', '#f9c204'] },
   tvCamara: { screen: 'TvCamara', icon: 'television-play', label: 'TV Câmara', gradient: ['#111827', '#334155'] },
+  radioWeb: { screen: 'RadioCamara', icon: 'radio', label: 'Rádio Câmara', gradient: ['#0f766e', '#14b8a6'] },
   ouvidoria: { screen: 'OuvidoriaMunicipal', icon: 'chat-processing-outline', label: 'Ouvidoria', gradient: ['#2563eb', '#38bdf8'] },
   esic: { screen: 'Esic', icon: 'file-document-outline', label: 'e-SIC', gradient: ['#7c3aed', '#a78bfa'] },
   noticias: { screen: 'Noticias', icon: 'newspaper-variant-outline', label: 'Notícias', gradient: ['#be123c', '#fb7185'] },

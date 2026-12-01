@@ -75,6 +75,10 @@ function normalizeEmail(value) {
     return String(value || '').trim().toLowerCase();
 }
 
+function normalizeRole(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+}
+
 async function findUserIdByEmail(email) {
     const targetEmail = normalizeEmail(email);
     if (!targetEmail) return null;
@@ -140,6 +144,70 @@ async function sendPushNotificationToUser(userId, title, body, data) {
     }
 }
 
+async function sendWhatsAppAdminPush(title, body, data) {
+    const db = admin.firestore();
+    const [controlSnapshot, usersSnapshot] = await Promise.all([
+        db.collection('system-control').doc('portal').get(),
+        db.collection('users').where('pushToken', '!=', '').get(),
+    ]);
+    const control = controlSnapshot.data() || {};
+    if (control.modules?.whatsapp?.app !== true || control.modules?.whatsapp?.adminApp !== true) return 0;
+
+    const rootEmails = (Array.isArray(control.security?.rootEmails) ? control.security.rootEmails : [])
+        .map(value => String(value || '').trim().toLowerCase()).filter(Boolean);
+    const isRootEmail = email => (rootEmails.length ? rootEmails : ['leo@gmail.com'])
+        .includes(String(email || '').trim().toLowerCase());
+    const eligible = usersSnapshot.docs.filter(userDoc => {
+        const profile = userDoc.data() || {};
+        const role = String(profile.tipo || profile.role || '').trim();
+        if (isRootEmail(profile.email)) return true;
+        const configured = control.security?.rolePermissions?.[role]?.whatsapp;
+        if (typeof configured?.adminApp === 'boolean') return configured.adminApp;
+        if (typeof configured?.admin === 'boolean') return configured.admin;
+        return ['admin', 'administrador'].includes(role.toLocaleLowerCase('pt-BR'));
+    });
+    const results = await Promise.all(eligible.map(userDoc =>
+        sendPushNotificationToUser(userDoc.id, title, body, data)
+    ));
+    return results.filter(Boolean).length;
+}
+
+exports.notifyWhatsAppInboundMessage = onDocumentCreated(
+    { document: 'whatsappMessages/{messageId}', retry: false },
+    async event => {
+        const message = event.data?.data();
+        if (!message || message.direction !== 'inbound') return null;
+        try {
+            await sendWhatsAppAdminPush(
+                'Nova mensagem no WhatsApp',
+                'Uma nova mensagem foi recebida pela Câmara.',
+                { screen: 'AdminWhatsApp', section: 'conversations', conversationId: message.conversationId || '' }
+            );
+        } catch (error) {
+            console.error('Falha ao notificar nova mensagem do WhatsApp:', error);
+        }
+        return null;
+    }
+);
+
+exports.notifyWhatsAppServiceRequest = onDocumentCreated(
+    { document: 'whatsappServiceRequests/{requestId}', retry: false },
+    async event => {
+        const request = event.data?.data();
+        if (!request) return null;
+        try {
+            await sendWhatsAppAdminPush(
+                'Nova solicitação pelo WhatsApp',
+                'Uma nova solicitação de serviço aguarda acompanhamento.',
+                { screen: 'AdminWhatsApp', section: 'requests', requestId: event.params.requestId }
+            );
+        } catch (error) {
+            console.error('Falha ao notificar nova solicitação do WhatsApp:', error);
+        }
+        return null;
+    }
+);
+
 // --- Helper to add a notification to Firestore (which will then trigger the push) ---
 async function addFirestoreNotification(userId, flavorId, title, body, data) {
     const notificationData = data || {};
@@ -178,21 +246,73 @@ const handlePanicAlert = onDocumentCreated(
         if (!userId || !flavorId) return null;
 
         try {
-            // Busca dados da vítima no Firestore
-            const victimDoc = await admin.firestore().collection('users').doc(userId).get();
-            if (!victimDoc.exists) return null;
-            const victim = victimDoc.data();
+            const db = admin.firestore();
+            const [victimDoc, contactDoc, controlDoc, usersSnapshot] = await Promise.all([
+                db.collection('users').doc(userId).get(),
+                db.collection('procuradoria-mulher-btn-panico').doc(userId).get(),
+                db.collection('system-control').doc('portal').get(),
+                db.collection('users').get(),
+            ]);
+            const victim = victimDoc.exists ? victimDoc.data() : {};
+            const contact = contactDoc.exists ? contactDoc.data() : {};
+            const victimName = victim.name || victim.nome || alert.victimName || 'Não identificada';
 
-            // Busca contato de confiança no Firestore
-            const contactDoc = await admin.firestore().collection('procuradoria-mulher-btn-panico').doc(userId).get();
-            if (!contactDoc.exists) return null;
-            const contact = contactDoc.data();
+            // Persist the alert for the Procuradoria panel regardless of trusted-contact setup.
+            await snapshot.ref.set({
+                victimName,
+                status: alert.status || 'Pendente',
+                processedAt: admin.firestore.FieldValue.serverTimestamp(),
+            }, { merge: true });
 
-            if (!contact || (!contact.email && !contact.telefone)) return null;
+            const control = controlDoc.data() || {};
+            const module = control.modules?.procuradoria || {};
+            const enabledForAdminApp = module.app === true && module.adminApp === true;
+            const rootEmails = (Array.isArray(control.security?.rootEmails) ? control.security.rootEmails : [])
+                .map(normalizeEmail).filter(Boolean);
+            const isRootEmail = email => (rootEmails.length ? rootEmails : ['leo@gmail.com']).includes(normalizeEmail(email));
+            const recipients = usersSnapshot.docs.filter(userDoc => {
+                const profile = userDoc.data() || {};
+                const role = normalizeRole(profile.tipo || profile.role);
+                const admin = ['admin', 'administrador'].includes(role) || isRootEmail(profile.email);
+                const procuradoria = role.includes('procuradoria');
+                if (!enabledForAdminApp || (!admin && !procuradoria)) return false;
+                if (isRootEmail(profile.email)) return true;
+                const configured = control.security?.rolePermissions?.[profile.tipo || profile.role]?.procuradoria?.adminApp;
+                return typeof configured === 'boolean' ? configured : true;
+            });
 
             const locationUrl = `https://www.google.com/maps?q=${alert.lat},${alert.lng}`;
+            const notificationResults = await Promise.allSettled(recipients.map(recipient => addFirestoreNotification(
+                recipient.id,
+                flavorId,
+                '🆘 Alerta do botão do pânico',
+                `${victimName} acionou o botão do pânico. Toque para consultar a localização.`,
+                {
+                    screen: 'AdminProcuradoria',
+                    type: 'panic-alert',
+                    source: 'panic-alerts',
+                    alertId: event.params.alertId,
+                    alarm: true,
+                    lat: alert.lat,
+                    lng: alert.lng,
+                    address: alert.address || '',
+                    locationUrl,
+                    victimName,
+                },
+            )));
+            notificationResults.forEach((result, index) => {
+                if (result.status === 'rejected') {
+                    console.error(`Falha ao notificar o usuário autorizado ${recipients[index].id}:`, result.reason);
+                }
+            });
+
+            if (!contact || (!contact.email && !contact.telefone)) {
+                console.warn(`Alerta ${event.params.alertId} registrado sem contato de confiança configurado.`);
+                return { success: true, notifiedRecipients: recipients.length };
+            }
+
             const messageBody = `🆘 ALERTA DE PÂNICO - PROCURADORIA DA MULHER 🆘\n\n` +
-                `A usuária ${victim.name || 'Não Identificada'} acionou o botão do pânico!\n\n` +
+                `A usuária ${victimName} acionou o botão do pânico!\n\n` +
                 `📍 Localização: ${alert.address || 'Ver no mapa'}\n` +
                 `🔗 Mapa: ${locationUrl}\n\n` +
                 `⚠️ Atenção: Por favor, verifique a segurança da pessoa imediatamente.`;
@@ -225,20 +345,24 @@ const handlePanicAlert = onDocumentCreated(
                     contactUserId, 
                     flavorId, 
                     '🆘 PEDIDO DE SOCORRO!', 
-                    `${victim.name || 'Uma pessoa'} precisa de ajuda urgente! Veja a localização.`,
+                    alert.trackingStatus === 'active'
+                        ? `${victimName} precisa de ajuda urgente! Abra o mapa para acompanhar a localização em tempo real.`
+                        : `${victimName} precisa de ajuda urgente! A localização atual foi enviada, mas o rastreamento ao vivo não está ativo.`,
                     {
                         screen: 'PanicLocation',
                         type: 'panic-alert',
+                        alertId: event.params.alertId,
                         alarm: true,
                         lat: alert.lat,
                         lng: alert.lng,
-                        victimName: victim.name,
+                        victimName,
                         address: alert.address || '',
+                        trackingUntil: alert.trackingUntil?.toMillis?.() ?? null,
                     }
                 );
             }
 
-            return { success: true };
+            return { success: true, notifiedRecipients: recipients.length };
         } catch (error) {
             console.error('Erro no processamento do pânico:', error);
             return null;
@@ -247,6 +371,80 @@ const handlePanicAlert = onDocumentCreated(
 );
 
 exports.handlePanicAlert = handlePanicAlert;
+
+exports.syncPanicAlertLiveLocation = onDocumentUpdated(
+    { document: 'panic-alerts/{alertId}', retry: true },
+    async (event) => {
+        const before = event.data?.before?.data();
+        const after = event.data?.after?.data();
+        if (!before || !after || !after.userId) return null;
+        if (before.lat === after.lat && before.lng === after.lng && before.trackingStatus === after.trackingStatus && before.status === after.status && before.victimName === after.victimName) return null;
+
+        try {
+            const db = admin.firestore();
+            const contactSnapshot = await db.collection('procuradoria-mulher-btn-panico').doc(after.userId).get();
+            const contact = contactSnapshot.exists ? contactSnapshot.data() : {};
+            const contactUserId = contact.trustedContactUserId || await findUserIdByEmail(contact.email);
+            if (!contactUserId) return null;
+
+            const ownerSnapshot = await db.collection('users').doc(after.userId).get();
+            const owner = ownerSnapshot.exists ? ownerSnapshot.data() : {};
+            const contactUserRef = db.collection('users').doc(contactUserId);
+            const incomingLocation = {
+                    alertId: event.params.alertId,
+                    ownerUserId: after.userId,
+                    victimName: after.victimName || owner.name || owner.nome || 'Não identificada',
+                    lat: after.lat ?? null,
+                    lng: after.lng ?? null,
+                    accuracy: after.accuracy ?? null,
+                    address: after.address || '',
+                    locationUpdatedAt: after.locationUpdatedAt || after.timestamp || admin.firestore.FieldValue.serverTimestamp(),
+                    trackingUntil: after.trackingUntil || null,
+                    trackingStatus: after.trackingStatus || 'active',
+            };
+
+            await db.runTransaction(async transaction => {
+                const contactUserSnapshot = await transaction.get(contactUserRef);
+                const currentLocation = contactUserSnapshot.data()?.activePanicAlert;
+                if (after.trackingStatus === 'completed') {
+                    if (currentLocation?.alertId === event.params.alertId) {
+                        transaction.set(contactUserRef, { activePanicAlert: null }, { merge: true });
+                    }
+                    return;
+                }
+
+                const currentUpdatedAt = currentLocation?.locationUpdatedAt?.toMillis?.() || 0;
+                const incomingUpdatedAt = after.locationUpdatedAt?.toMillis?.() || after.timestamp?.toMillis?.() || 0;
+                if (currentLocation?.alertId === event.params.alertId && currentUpdatedAt > incomingUpdatedAt) return;
+                transaction.set(contactUserRef, { activePanicAlert: incomingLocation }, { merge: true });
+            });
+        } catch (error) {
+            console.error(`Falha ao atualizar a posição do alerta ${event.params.alertId} para o contato:`, error);
+            throw error;
+        }
+        return null;
+    }
+);
+
+exports.expirePanicLocationShares = onSchedule('every 1 minutes', async () => {
+    const db = admin.firestore();
+    const activeAlerts = await db.collection('panic-alerts')
+        .where('trackingStatus', '==', 'active')
+        .get();
+    const expiredAlerts = activeAlerts.docs.filter(alertDoc => {
+        const expiresAt = alertDoc.data().trackingUntil?.toMillis?.();
+        return Number.isFinite(expiresAt) && expiresAt <= Date.now();
+    });
+
+    for (let index = 0; index < expiredAlerts.length; index += 400) {
+        const batch = db.batch();
+        expiredAlerts.slice(index, index + 400).forEach(alertDoc => batch.update(alertDoc.ref, {
+            trackingStatus: 'completed',
+            trackingEndedAt: admin.firestore.FieldValue.serverTimestamp(),
+        }));
+        await batch.commit();
+    }
+});
 
 exports.onTrustedContactWritten = onDocumentWritten(
     {
@@ -260,8 +458,10 @@ exports.onTrustedContactWritten = onDocumentWritten(
         const before = event.data?.before?.data();
         const contactEmail = normalizeEmail(after.email);
         const previousEmail = normalizeEmail(before?.email);
+        const requestedAt = after.inviteRequestedAt?.toMillis?.() ?? after.inviteRequestedAt ?? null;
+        const previousRequestedAt = before?.inviteRequestedAt?.toMillis?.() ?? before?.inviteRequestedAt ?? null;
 
-        if (!contactEmail || contactEmail === previousEmail) {
+        if (!contactEmail || (contactEmail === previousEmail && requestedAt === previousRequestedAt)) {
             return null;
         }
 
@@ -269,6 +469,7 @@ exports.onTrustedContactWritten = onDocumentWritten(
         const flavorId = after.flavorId || APP_FLAVOR_ID;
 
         try {
+            await event.data.after.ref.set({ inviteEmailStatus: 'sending', inviteEmailError: null }, { merge: true });
             const ownerDoc = await admin.firestore().collection('users').doc(ownerUserId).get();
             const owner = ownerDoc.exists ? ownerDoc.data() : {};
             const ownerName = owner.name || owner.displayName || 'Uma usuária';
@@ -309,6 +510,8 @@ exports.onTrustedContactWritten = onDocumentWritten(
 
             await event.data.after.ref.set({
                 email: contactEmail,
+                inviteEmailStatus: 'sent',
+                inviteEmailError: null,
                 inviteEmailSentAt: admin.firestore.FieldValue.serverTimestamp(),
                 trustedContactUserId: contactUserId || null,
             }, { merge: true });
@@ -317,6 +520,14 @@ exports.onTrustedContactWritten = onDocumentWritten(
             return { success: true };
         } catch (error) {
             console.error('Erro ao enviar convite para contato de confiança:', error);
+            try {
+                await event.data.after.ref.set({
+                    inviteEmailStatus: 'failed',
+                    inviteEmailError: String(error?.message || 'Falha no envio do convite').slice(0, 300),
+                }, { merge: true });
+            } catch (statusError) {
+                console.error('Não foi possível registrar o erro do convite:', statusError);
+            }
             return null;
         }
     }

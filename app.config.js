@@ -63,7 +63,7 @@ module.exports = ({ config }) => {
     },
     android: { ...config.android, ...tenant.android },
     web: { ...config.web, favicon: tenant.assets.icon },
-    plugins: [...(config.plugins || []), 'expo-asset'],
+    plugins: [...new Set([...(config.plugins || []), 'expo-asset', 'expo-maps', 'expo-audio'])],
     updates: { ...config.updates, url: 'https://u.expo.dev/' + tenant.easProjectId },
     extra: {
       ...tenant,

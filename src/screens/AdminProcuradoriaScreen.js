@@ -1,9 +1,10 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { collection, doc, onSnapshot, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { collection, doc, onSnapshot, query, serverTimestamp, updateDoc, where } from 'firebase/firestore';
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, FlatList, ScrollView, TextInput } from 'react-native';
+import { Alert, FlatList, Linking, ScrollView, TextInput } from 'react-native';
 import styled from 'styled-components/native';
 
+import chamberConfig from '../config';
 import { PortalBackground, PortalCard, PortalScreenHeader } from '../components/PortalScaffold';
 import { useMobileModules } from '../context/MobileModulesContext';
 import AttachmentList from '../components/AttachmentList';
@@ -37,23 +38,32 @@ const MessageRow = styled.TouchableOpacity`padding: 12px 0; border-bottom-width:
 const STATUSES = ['Todas', 'Recebida', 'Em Acolhimento', 'Encaminhada', 'Concluída', 'Não Classificado'];
 const DETAIL_TABS = [['dados', 'Dados'], ['situacao', 'Situação'], ['agendamento', 'Agendamento'], ['arquivos', 'Arquivos'], ['chat', 'Chat']];
 const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const dateOf = item => item.dataSolicitacao?.toDate ? item.dataSolicitacao.toDate() : new Date(item.dataSolicitacao || item.createdAt || 0);
+const dateOf = item => {
+  const value = item.dataSolicitacao || item.timestamp || item.createdAt || 0;
+  return value?.toDate ? value.toDate() : new Date(value);
+};
 const formatDate = item => { const date = dateOf(item); return Number.isNaN(date.getTime()) ? 'Data não informada' : date.toLocaleString('pt-BR'); };
 const messagesOf = item => Array.isArray(item.messages) ? item.messages : Object.entries(item.messages || {}).map(([id, message]) => ({ id, ...message }));
 const filesOf = item => [item.dadosSolicitacao?.anexos, item.anexos, item.arquivos];
 const requestData = item => item.dadosSolicitacao || item.solicitacao || item.request || item;
 const userData = item => item.dadosUsuario || item.usuario || item.userDataAtTimeOfRequest || item.userData || item;
 
-export default function AdminProcuradoriaScreen({ navigation }) {
+export default function AdminProcuradoriaScreen({ navigation, route }) {
   const { canUseAdminApp } = useMobileModules();
   const [items, setItems] = useState([]);
+  const [panicAlerts, setPanicAlerts] = useState([]);
+  const [section, setSection] = useState('requests');
   const [statusFilter, setStatusFilter] = useState('Todas');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(null);
+  const [selectedPanic, setSelectedPanic] = useState(null);
   const [tab, setTab] = useState('dados');
   const [message, setMessage] = useState('');
   const [saving, setSaving] = useState(false);
-  useInternalDetailNavigation(navigation, Boolean(selected), () => setSelected(null));
+  useInternalDetailNavigation(navigation, Boolean(selected || selectedPanic), () => {
+    setSelected(null);
+    setSelectedPanic(null);
+  });
 
   useEffect(() => {
     if (!canUseAdminApp('procuradoria')) return undefined;
@@ -62,10 +72,37 @@ export default function AdminProcuradoriaScreen({ navigation }) {
     }, () => setItems([]));
   }, [canUseAdminApp]);
 
+  useEffect(() => {
+    const alertId = route?.params?.alertId;
+    if (!alertId) return;
+    const alert = panicAlerts.find(item => item.id === alertId);
+    if (alert) {
+      setSection('panic');
+      setSelectedPanic(alert);
+    }
+  }, [panicAlerts, route?.params?.alertId]);
+
+  useEffect(() => {
+    if (!canUseAdminApp('procuradoria')) return undefined;
+    const alertsQuery = query(
+      collection(firestore, 'panic-alerts'),
+      where('flavorId', '==', chamberConfig.flavorId),
+    );
+    return onSnapshot(alertsQuery, snapshot => {
+      setPanicAlerts(snapshot.docs.map(item => ({ id: item.id, ...item.data() })));
+    }, error => {
+      console.error('Falha ao carregar alertas do botão do pânico:', error);
+      setPanicAlerts([]);
+    });
+  }, [canUseAdminApp]);
+
   const visibleItems = useMemo(() => items.filter(item => {
     const text = normalize(`${requestData(item).assunto || item.assunto || item.subject || ''} ${requestData(item).tipoAtendimento || requestData(item).tipo || item.tipoAtendimento || ''} ${userData(item).name || userData(item).nome || userData(item).email || ''} ${item.id}`);
     return (statusFilter === 'Todas' || normalize(item.status || 'Não Classificado') === normalize(statusFilter)) && (!search.trim() || text.includes(normalize(search)));
   }).sort((a, b) => dateOf(b) - dateOf(a)), [items, search, statusFilter]);
+  const visiblePanicAlerts = useMemo(() => panicAlerts
+    .filter(item => !search.trim() || normalize(`${item.victimName || ''} ${item.address || ''} ${item.id}`).includes(normalize(search)))
+    .sort((a, b) => dateOf(b) - dateOf(a)), [panicAlerts, search]);
 
   if (!canUseAdminApp('procuradoria')) return <PortalBackground><PortalScreenHeader navigation={navigation} title="Acesso indisponível" /></PortalBackground>;
 
@@ -79,6 +116,36 @@ export default function AdminProcuradoriaScreen({ navigation }) {
     } catch (error) { Alert.alert('Erro', error.message || 'Não foi possível atualizar o atendimento.'); }
     finally { setSaving(false); }
   };
+
+  const markPanicAlertHandled = async () => {
+    if (!selectedPanic) return;
+    setSaving(true);
+    try {
+      const updates = { status: 'Atendido', attendedAt: serverTimestamp() };
+      await updateDoc(doc(firestore, 'panic-alerts', selectedPanic.id), updates);
+      setSelectedPanic(current => ({ ...current, status: updates.status }));
+      setPanicAlerts(current => current.map(item => item.id === selectedPanic.id ? { ...item, status: updates.status } : item));
+    } catch (error) {
+      Alert.alert('Não foi possível atualizar', error.message || 'Tente novamente em instantes.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (selectedPanic) {
+    const mapUrl = selectedPanic.locationUrl || `https://www.google.com/maps?q=${selectedPanic.lat},${selectedPanic.lng}`;
+    return <PortalBackground>
+      <PortalScreenHeader navigation={{ goBack: () => setSelectedPanic(null) }} eyebrow="Alerta urgente" title="Botão do pânico" subtitle={formatDate(selectedPanic)} />
+      <DetailCard>
+        <Label>Situação</Label><Value>{selectedPanic.status || 'Pendente'}</Value>
+        <Label>Usuária</Label><Value>{selectedPanic.victimName || selectedPanic.userId || 'Não identificada'}</Value>
+        <Label>Localização informada</Label><Value>{selectedPanic.address || 'Localização via GPS'}</Value>
+        <Label>Coordenadas</Label><Value>{Number.isFinite(selectedPanic.lat) && Number.isFinite(selectedPanic.lng) ? `${selectedPanic.lat}, ${selectedPanic.lng}` : 'Não informadas'}</Value>
+        <Action onPress={() => Linking.openURL(mapUrl)}><ActionText>Abrir localização no mapa</ActionText></Action>
+        {selectedPanic.status !== 'Atendido' && <Action disabled={saving} onPress={markPanicAlertHandled}><ActionText>{saving ? 'Salvando...' : 'Marcar como atendido'}</ActionText></Action>}
+      </DetailCard>
+    </PortalBackground>;
+  }
 
   if (selected) return <PortalBackground>
     <PortalScreenHeader navigation={{ goBack: () => setSelected(null) }} eyebrow="Área administrativa" title="Atendimento da Procuradoria" subtitle={selected.protocolo || selected.id} />
@@ -104,7 +171,18 @@ export default function AdminProcuradoriaScreen({ navigation }) {
 
   return <PortalBackground>
     <PortalScreenHeader navigation={navigation} eyebrow="Área administrativa" title="Procuradoria da Mulher" subtitle="Gerencie acolhimentos e solicitações com sigilo." />
-    <FilterBar><Horizontal>{STATUSES.map(status => <Chip key={status} active={statusFilter === status} onPress={() => setStatusFilter(status)}><ChipText active={statusFilter === status}>{status}</ChipText></Chip>)}</Horizontal><Search value={search} onChangeText={setSearch} placeholder="Buscar por solicitante, assunto ou protocolo" placeholderTextColor="#94a3b8" /></FilterBar>
-    <FlatList data={visibleItems} keyExtractor={item => item.id} contentContainerStyle={{ paddingBottom: 36 }} ListEmptyComponent={<Empty>Nenhum atendimento encontrado para este filtro.</Empty>} renderItem={({ item }) => <Card onPress={() => { setSelected(item); setTab('dados'); }}><Row><MaterialCommunityIcons name="account-heart-outline" size={29} color="#db2777" /><Info><Title>{requestData(item).assunto || item.assunto || item.subject || 'Atendimento reservado'}</Title><Detail>Solicitante: {userData(item).name || userData(item).nome || userData(item).email || 'Não informado'}</Detail><Detail>{requestData(item).tipoAtendimento || requestData(item).tipo || item.tipoAtendimento || 'Acolhimento'} · {item.status || 'Não Classificado'}</Detail><Detail>{formatDate(item)}</Detail></Info><MaterialCommunityIcons name="chevron-right" size={22} color="#94a3b8" /></Row></Card>} />
+    <FilterBar>
+      <Horizontal>
+        <Chip active={section === 'requests'} onPress={() => setSection('requests')}><ChipText active={section === 'requests'}>Solicitações</ChipText></Chip>
+        <Chip active={section === 'panic'} onPress={() => setSection('panic')}><ChipText active={section === 'panic'}>Botões do pânico ({panicAlerts.length})</ChipText></Chip>
+      </Horizontal>
+      {section === 'requests' && <Horizontal>{STATUSES.map(status => <Chip key={status} active={statusFilter === status} onPress={() => setStatusFilter(status)}><ChipText active={statusFilter === status}>{status}</ChipText></Chip>)}</Horizontal>}
+      <Search value={search} onChangeText={setSearch} placeholder={section === 'panic' ? 'Buscar alerta, usuária ou endereço' : 'Buscar por solicitante, assunto ou protocolo'} placeholderTextColor="#94a3b8" />
+    </FilterBar>
+    {section === 'panic' ? (
+      <FlatList data={visiblePanicAlerts} keyExtractor={item => item.id} contentContainerStyle={{ paddingBottom: 36 }} ListEmptyComponent={<Empty>Nenhum alerta do botão do pânico registrado.</Empty>} renderItem={({ item }) => <Card onPress={() => setSelectedPanic(item)}><Row><MaterialCommunityIcons name="alarm-light-outline" size={29} color="#dc2626" /><Info><Title>{item.victimName || 'Usuária não identificada'}</Title><Detail>{item.status || 'Pendente'} · {formatDate(item)}</Detail><Detail>{item.address || 'Localização via GPS'}</Detail></Info><MaterialCommunityIcons name="chevron-right" size={22} color="#94a3b8" /></Row></Card>} />
+    ) : (
+      <FlatList data={visibleItems} keyExtractor={item => item.id} contentContainerStyle={{ paddingBottom: 36 }} ListEmptyComponent={<Empty>Nenhum atendimento encontrado para este filtro.</Empty>} renderItem={({ item }) => <Card onPress={() => { setSelected(item); setTab('dados'); }}><Row><MaterialCommunityIcons name="account-heart-outline" size={29} color="#db2777" /><Info><Title>{requestData(item).assunto || item.assunto || item.subject || 'Atendimento reservado'}</Title><Detail>Solicitante: {userData(item).name || userData(item).nome || userData(item).email || 'Não informado'}</Detail><Detail>{requestData(item).tipoAtendimento || requestData(item).tipo || item.tipoAtendimento || 'Acolhimento'} · {item.status || 'Não Classificado'}</Detail><Detail>{formatDate(item)}</Detail></Info><MaterialCommunityIcons name="chevron-right" size={22} color="#94a3b8" /></Row></Card>} />
+    )}
   </PortalBackground>;
 }

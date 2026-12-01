@@ -8,6 +8,7 @@ export const SCREEN_MODULES = {
   ContatoConfianca: 'procuradoria',
   PanicLocation: 'procuradoria',
   TvCamara: 'tvCamara',
+  RadioCamara: 'radioWeb',
   AtendimentoJuridico: 'juridico',
   OuvidoriaMunicipal: 'ouvidoria',
   OuvidoriaDetalhe: 'ouvidoria',
@@ -32,16 +33,17 @@ export const SCREEN_MODULES = {
   Manutencao: 'manutencao',
   Frotas: 'frotas',
   Recepcao: 'recepcao',
+  AdminWhatsApp: 'whatsapp',
 };
 
 export const ADMIN_SERVICE_MODULES = new Set([
-  'legislativo', 'contratos', 'almoxarifado', 'patrimonio', 'manutencao', 'frotas', 'recepcao',
+  'legislativo', 'contratos', 'almoxarifado', 'patrimonio', 'manutencao', 'frotas', 'recepcao', 'whatsapp',
 ]);
 
 const MODULE_IDS = [
   'protocolo', 'contratos', 'ged', 'fornecedores', 'almoxarifado', 'patrimonio', 'manutencao', 'frotas',
   'relatorios', 'esic', 'agendaVereadores', 'legislativo', 'juridico', 'balcao', 'microempreendedor',
-  'recepcao', 'mensagens', 'email', 'whatsapp', 'noticias', 'tvCamara', 'avaliacoes', 'ouvidoria',
+  'recepcao', 'mensagens', 'email', 'whatsapp', 'noticias', 'tvCamara', 'radioWeb', 'avaliacoes', 'ouvidoria',
   'procuradoria', 'vereadores', 'piel', 'escolaParlamento', 'procon', 'usuarios', 'notificacoes',
 ];
 
@@ -114,7 +116,7 @@ const isModuleActiveInApp = (settings, moduleId) =>
 const ADMIN_ROUTE_MODULES = {
   AdminProtocolo: 'protocolo', AdminContratos: 'contratos', AdminAlmoxarifado: 'almoxarifado',
   AdminPatrimonio: 'patrimonio', AdminManutencao: 'manutencao', AdminFrotas: 'frotas',
-  AdminRecepcao: 'recepcao', AdminBalcao: 'balcao', AdminOuvidoria: 'ouvidoria',
+  AdminRecepcao: 'recepcao', AdminWhatsApp: 'whatsapp', AdminBalcao: 'balcao', AdminOuvidoria: 'ouvidoria',
   AdminProcuradoria: 'procuradoria', AdminMensagens: 'mensagens', AdminNoticias: 'noticias',
   AdminTvCamara: 'tvCamara', AdminAvaliacoes: 'avaliacoes', AdminVereadores: 'vereadores',
   AdminGabinete: 'agendaVereadores', AdminLegislativo: 'legislativo', AdminEsic: 'esic',
@@ -123,7 +125,7 @@ const ADMIN_ROUTE_MODULES = {
 };
 
 const CITIZEN_ROUTE_MODULES = {
-  Vereadores: 'vereadores', Piel: 'piel', Procuradoria: 'procuradoria', TvCamara: 'tvCamara',
+  Vereadores: 'vereadores', Piel: 'piel', Procuradoria: 'procuradoria', TvCamara: 'tvCamara', RadioCamara: 'radioWeb',
   AtendimentoJuridico: 'juridico', OuvidoriaMunicipal: 'ouvidoria', BalcaoCidadao: 'balcao',
   NoticiaDetalhe: 'noticias', Noticias: 'noticias', Mensagens: 'mensagens', Avaliacoes: 'avaliacoes',
   Esic: 'esic', Microempreendedor: 'microempreendedor', Protocolo: 'protocolo',
@@ -167,7 +169,7 @@ export function routeForModule(settings, role, moduleId, citizenRoute, email) {
     && canUseAdminAppModule(settings, role, moduleId, email)) return configured.trim();
   const defaultAdminRoutes = {
   protocolo: 'AdminProtocolo', contratos: 'AdminContratos', almoxarifado: 'AdminAlmoxarifado', patrimonio: 'AdminPatrimonio', manutencao: 'AdminManutencao', frotas: 'AdminFrotas', recepcao: 'AdminRecepcao', balcao: 'AdminBalcao', ouvidoria: 'AdminOuvidoria', procuradoria: 'AdminProcuradoria',
-    mensagens: 'AdminMensagens', noticias: 'AdminNoticias', tvCamara: 'AdminTvCamara', avaliacoes: 'AdminAvaliacoes',
+    mensagens: 'AdminMensagens', whatsapp: 'AdminWhatsApp', noticias: 'AdminNoticias', tvCamara: 'AdminTvCamara', avaliacoes: 'AdminAvaliacoes',
     vereadores: 'AdminVereadores', agendaVereadores: 'AdminGabinete', legislativo: 'AdminLegislativo', esic: 'AdminEsic',
     microempreendedor: 'AdminMicroempreendedor', juridico: 'AdminJuridico', piel: 'AdminPiel', escolaParlamento: 'AdminEscolaParlamento', procon: 'AdminProcon',
   };

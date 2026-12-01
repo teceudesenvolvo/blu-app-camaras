@@ -1,13 +1,15 @@
 import chamberConfig from '../config';
 import { Ionicons } from '@expo/vector-icons';
+import * as Location from 'expo-location';
 import { doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
 import { useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Platform, View } from 'react-native';
 import styled, { useTheme } from 'styled-components/native';
 import { firestore } from '../../services/firebaseConfig';
 import { AuthContext } from '../context/AuthContext';
 
 const flavorId = chamberConfig.flavorId;
+const ALWAYS_LOCATION_MESSAGE = 'Para enviar sua localização em tempo real ao contato de confiança durante um alerta, o acesso à localização precisa ficar definido como “Sempre”. O compartilhamento dura até 4 horas e pode ser interrompido pelo sistema se essa permissão for desativada.';
 
 
 const Container = styled.View`
@@ -93,11 +95,19 @@ const SaveButtonText = styled.Text`
   font-weight: bold;
 `;
 
+const InviteStatus = styled.Text`
+  color: ${({ theme, failed }) => failed ? theme.portal.danger || '#dc2626' : theme.portal.muted};
+  font-size: 13px;
+  line-height: 19px;
+  margin: -8px 0 14px;
+`;
+
 export default function ContatoConfiancaScreen({ navigation }) {
     const theme = useTheme();
     const { user } = useContext(AuthContext);
     const [email, setEmail] = useState('');
     const [telefone, setTelefone] = useState('');
+    const [inviteEmailStatus, setInviteEmailStatus] = useState('');
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
@@ -110,6 +120,7 @@ export default function ContatoConfiancaScreen({ navigation }) {
                 const data = snapshot.data();
                 setEmail(data.email || '');
                 setTelefone(data.telefone || '');
+                setInviteEmailStatus(data.inviteEmailStatus || '');
             }
             setLoading(false);
         });
@@ -118,29 +129,84 @@ export default function ContatoConfiancaScreen({ navigation }) {
     }, [user]);
 
     const handleSave = async () => {
-        if (!telefone) {
-            Alert.alert('Erro', 'O campo Telefone de Confiança é obrigatório.');
+        const normalizedEmail = String(email || '').trim().toLowerCase();
+        if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+            Alert.alert('E-mail inválido', 'Informe um e-mail válido para enviarmos o convite com os links para baixar o aplicativo.');
+            return;
+        }
+        if (!String(telefone || '').trim()) {
+            Alert.alert('Telefone obrigatório', 'Informe o telefone da pessoa de confiança.');
             return;
         }
 
         setSaving(true);
         try {
-            const normalizedEmail = String(email || '').trim().toLowerCase();
+            let foregroundPermission = await Location.getForegroundPermissionsAsync();
+            if (foregroundPermission.status !== 'granted') {
+                foregroundPermission = await Location.requestForegroundPermissionsAsync();
+            }
+            if (foregroundPermission.status !== 'granted') {
+                Alert.alert('Permissão de localização necessária', 'Permita o acesso à localização para configurar o contato de confiança e usar o botão do pânico.');
+                return;
+            }
+
+            const backgroundPermission = await Location.getBackgroundPermissionsAsync();
+            if (backgroundPermission.status !== 'granted') {
+                setSaving(false);
+                Alert.alert('Ative a localização “Sempre”', ALWAYS_LOCATION_MESSAGE, [
+                    { text: 'Agora não', style: 'cancel' },
+                    {
+                        text: 'Continuar',
+                        onPress: async () => {
+                            setSaving(true);
+                            try {
+                                const permission = await Location.requestBackgroundPermissionsAsync();
+                                if (permission.status !== 'granted') {
+                                    Alert.alert('Permissão não ativada', ALWAYS_LOCATION_MESSAGE, [
+                                        { text: 'Cancelar', style: 'cancel' },
+                                        { text: 'Abrir Ajustes', onPress: () => Linking.openSettings() },
+                                    ]);
+                                    return;
+                                }
+                                await persistContact(normalizedEmail);
+                            } catch (permissionError) {
+                                console.error('Erro ao solicitar localização em segundo plano:', permissionError);
+                                Alert.alert('Não foi possível ativar', 'Abra os Ajustes do aplicativo e permita o acesso à localização “Sempre”.');
+                            } finally {
+                                setSaving(false);
+                            }
+                        },
+                    },
+                ]);
+                return;
+            }
+
+            await persistContact(normalizedEmail);
+        } catch (error) {
+            console.error(error);
+            Alert.alert('Erro', 'Não foi possível salvar o contato.');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const persistContact = async normalizedEmail => {
+        try {
             const configRef = doc(firestore, 'procuradoria-mulher-btn-panico', user.uid);
             await setDoc(configRef, {
                 email: normalizedEmail,
                 telefone,
                 flavorId,
                 userId: user.uid,
+                inviteEmailStatus: 'pending',
+                inviteEmailError: null,
+                inviteRequestedAt: serverTimestamp(),
                 updatedAt: serverTimestamp()
             });
-            Alert.alert('Sucesso', 'Contato de emergência salvo com sucesso!');
-            navigation.goBack();
+            Alert.alert('Contato salvo', `Enviaremos para ${normalizedEmail} um convite com os links para baixar o aplicativo.`);
         } catch (error) {
             console.error(error);
             Alert.alert('Erro', 'Não foi possível salvar o contato.');
-        } finally {
-            setSaving(false);
         }
     };
 
@@ -168,8 +234,9 @@ export default function ContatoConfiancaScreen({ navigation }) {
                 <Content>
                     <Card>
                         <InfoText>
-                            Cadastre um número de telefone e um e-mail de uma pessoa de sua confiança. Ao acionar o botão de pânico, uma mensagem de ajuda com sua localização será preparada para ser enviada para este contato.
+                            Informe telefone e e-mail da pessoa de confiança. Ela receberá um convite com os links do aplicativo. Para compartilhar a localização durante um alerta, permita o acesso “Sempre”.
                         </InfoText>
+                        <InviteStatus>{ALWAYS_LOCATION_MESSAGE}</InviteStatus>
 
                         <Label>E-mail do Contato</Label>
                         <Input
@@ -180,6 +247,9 @@ export default function ContatoConfiancaScreen({ navigation }) {
                             autoCapitalize="none"
                             placeholderTextColor={theme.portal.subtle}
                         />
+                        {inviteEmailStatus ? <InviteStatus failed={inviteEmailStatus === 'failed'}>
+                            {inviteEmailStatus === 'sent' ? `Convite enviado para ${email}.` : inviteEmailStatus === 'failed' ? 'Não foi possível enviar o convite. Confira o e-mail e toque em Salvar e enviar convite para tentar novamente.' : inviteEmailStatus === 'sending' ? 'Enviando o convite por e-mail...' : 'O convite será enviado após salvar.'}
+                        </InviteStatus> : null}
 
                         <Label>Telefone do Contato</Label>
                         <Input
@@ -194,7 +264,7 @@ export default function ContatoConfiancaScreen({ navigation }) {
                             {saving ? (
                                 <ActivityIndicator color="#fff" />
                             ) : (
-                                <SaveButtonText>Salvar Contato</SaveButtonText>
+                                <SaveButtonText>Salvar e enviar convite</SaveButtonText>
                             )}
                         </SaveButton>
                     </Card>

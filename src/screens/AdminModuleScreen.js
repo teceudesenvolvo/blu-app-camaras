@@ -57,7 +57,7 @@ const ROUTE_MODULES = {
   AdminProtocolo: 'protocolo', AdminBalcao: 'balcao', AdminOuvidoria: 'ouvidoria', AdminProcuradoria: 'procuradoria',
   AdminMensagens: 'mensagens', AdminNoticias: 'noticias', AdminTvCamara: 'tvCamara', AdminAvaliacoes: 'avaliacoes',
   AdminVereadores: 'vereadores', AdminGabinete: 'agendaVereadores', AdminLegislativo: 'legislativo', AdminEsic: 'esic',
-  AdminMicroempreendedor: 'microempreendedor', AdminJuridico: 'juridico', AdminPiel: 'piel', AdminContratos: 'contratos', AdminAlmoxarifado: 'almoxarifado', AdminPatrimonio: 'patrimonio', AdminManutencao: 'manutencao', AdminFrotas: 'frotas', AdminEscolaParlamento: 'escolaParlamento', AdminProcon: 'procon', AdminRecepcao: 'recepcao',
+  AdminMicroempreendedor: 'microempreendedor', AdminJuridico: 'juridico', AdminPiel: 'piel', AdminContratos: 'contratos', AdminAlmoxarifado: 'almoxarifado', AdminPatrimonio: 'patrimonio', AdminManutencao: 'manutencao', AdminFrotas: 'frotas', AdminEscolaParlamento: 'escolaParlamento', AdminProcon: 'procon', AdminRecepcao: 'recepcao', AdminWhatsApp: 'whatsapp',
 };
 
 export const ADMIN_ROUTE_MODULES = ROUTE_MODULES;
