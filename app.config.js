@@ -63,7 +63,22 @@ module.exports = ({ config }) => {
     },
     android: { ...config.android, ...tenant.android },
     web: { ...config.web, favicon: tenant.assets.icon },
-    plugins: [...new Set([...(config.plugins || []), 'expo-asset', 'expo-maps', 'expo-audio'])],
+    plugins: [
+      ...(config.plugins || []),
+      [
+        'expo-splash-screen',
+        {
+          image: tenant.assets.splash,
+          imageWidth: 220,
+          resizeMode: config.splash?.resizeMode || 'contain',
+          backgroundColor: config.splash?.backgroundColor || '#ECECEC',
+        },
+      ],
+      './plugins/withQuotedReactNativeBundleScript',
+      'expo-asset',
+      'expo-maps',
+      'expo-audio',
+    ],
     updates: { ...config.updates, url: 'https://u.expo.dev/' + tenant.easProjectId },
     extra: {
       ...tenant,
