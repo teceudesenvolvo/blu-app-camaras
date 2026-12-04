@@ -7,7 +7,7 @@ import {
 } from '../components/PortalScaffold';
 import { portalTheme } from '../styles/portalTheme';
 import { useMobileModules } from '../context/MobileModulesContext';
-import { ADMIN_SERVICE_MODULES, routeForModule } from '../config/mobileModules';
+import { ADMIN_SERVICE_MODULES, isSystemRootEmail, routeForModule } from '../config/mobileModules';
 
 const Content = styled.ScrollView`
   flex: 1;
@@ -78,12 +78,15 @@ const SERVICES = [
   { module: 'procon', screen: 'Procon', icon: 'shield-checkmark-outline', title: 'PROCON', description: 'Reclamações e agendamentos.' },
   { module: 'recepcao', screen: 'AdminRecepcao', icon: 'qr-code-outline', title: 'Recepção', description: 'Leia QR Codes e confirme agendamentos.', adminOnly: true },
   { module: 'whatsapp', screen: 'AdminWhatsApp', icon: 'logo-whatsapp', title: 'Gestão do WhatsApp', description: 'Acompanhe conversas e solicitações recebidas.', adminOnly: true },
+  { module: 'popups', screen: 'AdminPopups', icon: 'message-badge-outline', title: 'Pop-ups institucionais', description: 'Configure avisos exibidos no aplicativo e no portal.', systemAdminOnly: true },
 ];
 
 export default function AtendimentosScreen({ navigation }) {
   const { canUse, canUseAdminApp, role, settings, userEmail } = useMobileModules();
   const bottomBarModules = Array.isArray(settings?.appBottomBarModules) ? settings.appBottomBarModules : [];
+  const canManageSystem = ['Admin', 'Administrador'].includes(role) || isSystemRootEmail(settings, userEmail);
   const available = SERVICES.filter(service => {
+    if (service.systemAdminOnly) return canManageSystem;
     const requiresAdmin = service.adminOnly || ADMIN_SERVICE_MODULES.has(service.module);
     return (requiresAdmin ? canUseAdminApp(service.module) : canUse(service.module)) && !bottomBarModules.includes(service.module);
   });
@@ -101,7 +104,7 @@ export default function AtendimentosScreen({ navigation }) {
         <Inner>
           <ListLabel>Serviços disponíveis</ListLabel>
           {available.length === 0 ? <ListLabel>Nenhum serviço está disponível no momento.</ListLabel> : available.map(service => (
-            <ServiceItem key={service.module} onPress={() => navigation.navigate(routeForModule(settings, role, service.module, service.screen, userEmail))} activeOpacity={0.78} accessibilityRole="button">
+            <ServiceItem key={service.module} onPress={() => navigation.navigate(service.systemAdminOnly ? service.screen : routeForModule(settings, role, service.module, service.screen, userEmail))} activeOpacity={0.78} accessibilityRole="button">
               <PortalIconBadge>
                 <Ionicons name={service.icon} size={22} color={portalTheme.primary} />
               </PortalIconBadge>

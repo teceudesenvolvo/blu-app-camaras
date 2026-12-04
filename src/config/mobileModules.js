@@ -19,6 +19,7 @@ export const SCREEN_MODULES = {
   Noticias: 'noticias',
   ChatMensagens: 'mensagens',
   ChatMensagensDetalhe: 'mensagens',
+  Mensagens: 'mensagens',
   AvaliarAtendimento: 'avaliacoes',
   Esic: 'esic',
   Microempreendedor: 'microempreendedor',

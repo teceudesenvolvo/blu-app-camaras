@@ -92,6 +92,8 @@ import AdminRecepcaoScreen from '../screens/AdminRecepcaoScreen';
 import AdminRecepcaoConfirmacaoScreen from '../screens/AdminRecepcaoConfirmacaoScreen';
 import AdminTvCamaraScreen from '../screens/AdminTvCamaraScreen';
 import AdminWhatsAppScreen from '../screens/AdminWhatsAppScreen';
+import AdminPopupsScreen from '../screens/AdminPopupsScreen';
+import CitizenPopupHost from '../components/CitizenPopupHost';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -567,12 +569,14 @@ function NavigationContent() {
                     <Stack.Screen name="AdminMensagensDetalhe" component={guardScreen(AdminMensagensScreen, 'mensagens')} />
                     <Stack.Screen name="AdminRecepcaoConfirmacao" component={AdminRecepcaoConfirmacaoScreen} />
                     <Stack.Screen name="PanicLocation" component={guardedScreens.PanicLocation} />
+                    <Stack.Screen name="AdminPopups" component={AdminPopupsScreen} />
                     {Object.entries(ADMIN_ROUTE_MODULES).map(([name, moduleId]) => (
                         <Stack.Screen key={name} name={name} component={name === 'AdminWhatsApp' ? AdminWhatsAppScreen : name === 'AdminBalcao' ? AdminBalcaoScreen : name === 'AdminVereadores' ? AdminVereadoresScreen : name === 'AdminPiel' ? AdminPielScreen : name === 'AdminProcuradoria' ? AdminProcuradoriaScreen : name === 'AdminGabinete' ? AdminGabineteScreen : name === 'AdminAvaliacoes' ? AdminAvaliacoesScreen : name === 'AdminOuvidoria' ? AdminOuvidoriaScreen : name === 'AdminProcon' ? AdminProconScreen : name === 'AdminRecepcao' ? AdminRecepcaoScreen : name === 'AdminTvCamara' ? AdminTvCamaraScreen : name === 'AdminNoticias' ? AdminNoticiasScreen : name === 'AdminProtocolo' ? AdminProtocoloScreen : name === 'AdminContratos' ? AdminContratosScreen : name === 'AdminAlmoxarifado' ? AdminAlmoxarifadoScreen : name === 'AdminPatrimonio' ? AdminPatrimonioScreen : name === 'AdminManutencao' ? AdminManutencaoScreen : name === 'AdminFrotas' ? AdminFrotasScreen : name === 'AdminLegislativo' ? AdminLegislativoScreen : name === 'AdminEsic' ? AdminEsicScreen : name === 'AdminJuridico' ? AdminJuridicoScreen : name === 'AdminMicroempreendedor' ? AdminMicroempreendedorScreen : name === 'AdminMensagens' ? AdminMensagensScreen : AdminModuleScreen} initialParams={{ moduleId }} />
                     ))}
                 </>
             )}
             </Stack.Navigator>
+            <CitizenPopupHost navigation={navigation} />
         </View>
     );
 }
