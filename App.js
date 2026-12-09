@@ -1,6 +1,5 @@
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
@@ -11,9 +10,10 @@ import AppNavigator from './src/navigation/AppNavigator';
 import { THEME_PREFERENCES, ThemePreferenceContext } from './src/context/ThemePreferenceContext';
 import { applyPortalTheme, getAutomaticThemeMode, portalGradients } from './src/styles/portalTheme';
 import { SystemControlProvider, useSystemControl } from './src/context/SystemControlContext';
+import appConfig from './src/config';
 
-// Pegamos os dados do Antigravity/Switch (Paraipaba)
-const THEME_PREFERENCE_KEY = '@' + Constants.expoConfig.extra.slug + '/theme-preference';
+// Preferências visuais vinculadas ao tenant selecionado.
+const THEME_PREFERENCE_KEY = '@' + appConfig.slug + '/theme-preference';
 
 const resolveThemeMode = preference => preference === 'automatic'
   ? getAutomaticThemeMode()

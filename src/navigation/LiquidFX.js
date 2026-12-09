@@ -3,13 +3,13 @@ import { View, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { BlurView } from 'expo-blur';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import Constants from 'expo-constants';
+import appConfig from '../config';
 
 const { width } = Dimensions.get('window');
 const TAB_WIDTH = (width - 40) / 4; // 4 abas, descontando as margens laterais
 
 export const LiquidTabBar = ({ state, descriptors, navigation }) => {
-    const { theme } = Constants.expoConfig.extra;
+    const { theme } = appConfig;
     const primaryColor = theme?.primary || '#025AA1';
 
     // Valor compartilhado para a posição X da "bolha líquida"

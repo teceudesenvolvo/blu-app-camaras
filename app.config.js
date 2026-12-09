@@ -36,20 +36,31 @@ module.exports = ({ config }) => {
     appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID || tenant.firebase?.appId,
     measurementId: process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID || tenant.firebase?.measurementId,
   };
+  const ios = { ...tenant.ios };
+  const tenantAndroid = { ...tenant.android };
+  for (const platformConfig of [ios, tenantAndroid]) {
+    if (typeof platformConfig.googleServicesFile !== 'string' ||
+        !platformConfig.googleServicesFile.trim()) {
+      delete platformConfig.googleServicesFile;
+    }
+  }
   for (const value of [tenant.name, tenant.slug, tenant.institutionName, firebase.projectId,
     firebase.apiKey, firebase.appId, firebase.storageBucket,
-    tenant.easProjectId, tenant.ios?.bundleIdentifier, tenant.android?.package]) {
+    ios.bundleIdentifier, tenantAndroid.package]) {
     if (typeof value !== 'string' || !value.trim()) throw new Error('Configuracao incompleta: ' + chamber);
   }
   if (tenant.flavorId !== chamber) throw new Error('flavorId deve corresponder a CAMARA');
   for (const asset of Object.values(tenant.assets)) {
     if (!fs.existsSync(path.resolve(__dirname, asset))) throw new Error('Asset ausente: ' + asset);
   }
-  for (const serviceFile of [tenant.ios?.googleServicesFile, tenant.android?.googleServicesFile]) {
-    if (!serviceFile || !fs.existsSync(path.resolve(__dirname, serviceFile))) {
-      throw new Error('Arquivo nativo do Firebase ausente: ' + (serviceFile || chamber));
+  for (const serviceFile of [ios.googleServicesFile, tenantAndroid.googleServicesFile]) {
+    if (serviceFile && !fs.existsSync(path.resolve(__dirname, serviceFile))) {
+      throw new Error('Arquivo nativo do Firebase ausente: ' + serviceFile);
     }
   }
+  const baseAndroid = { ...config.android };
+  delete baseAndroid.googleServicesFile;
+  const android = { ...baseAndroid, ...tenantAndroid };
   return {
     ...config,
     name: tenant.name,
@@ -58,10 +69,10 @@ module.exports = ({ config }) => {
     splash: { ...config.splash, image: tenant.assets.splash },
     ios: {
       ...config.ios,
-      ...tenant.ios,
-      infoPlist: { ...config.ios?.infoPlist, ...tenant.ios?.infoPlist },
+      ...ios,
+      infoPlist: { ...config.ios?.infoPlist, ...ios.infoPlist },
     },
-    android: { ...config.android, ...tenant.android },
+    android,
     web: { ...config.web, favicon: tenant.assets.icon },
     plugins: [
       ...(config.plugins || []),
@@ -79,12 +90,14 @@ module.exports = ({ config }) => {
       'expo-maps',
       'expo-audio',
     ],
-    updates: { ...config.updates, url: 'https://u.expo.dev/' + tenant.easProjectId },
+    ...(tenant.easProjectId ? {
+      updates: { ...config.updates, url: 'https://u.expo.dev/' + tenant.easProjectId },
+    } : { updates: { ...config.updates, url: undefined } }),
     extra: {
       ...tenant,
       firebase,
-      bundleIdentifier: tenant.ios.bundleIdentifier,
-      eas: { projectId: tenant.easProjectId },
+      bundleIdentifier: ios.bundleIdentifier || android.package,
+      eas: tenant.easProjectId ? { projectId: tenant.easProjectId } : {},
       videosEndpoint: 'https://' + tenant.youtubeRegion + '-' + firebase.projectId + '.cloudfunctions.net/listarVideosTvCamara',
     },
   };

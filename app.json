@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "CM Paraipaba",
-    "slug": "cm-paraipaba",
+    "name": "CM Aracoiaba",
+    "slug": "camara-aracoiaba-mobile",
     "version": "2.0.6",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -12,13 +12,12 @@
       "backgroundColor": "#ECECEC"
     },
     "updates": {
-      "url": "https://u.expo.dev/a4515ae1-c9e6-4aa1-a5f9-ae420ea3d93c"
+      "url": null
     },
     "ios": {
       "supportsTablet": true,
       "deploymentTarget": "16.4",
-      "bundleIdentifier": "com.bluappcmparaipaba",
-      "googleServicesFile": "./services/firebase/paraipaba/GoogleService-Info.plist",
+      "bundleIdentifier": "com.cmaracoiaba.blu",
       "infoPlist": {
         "NSCameraUsageDescription": "A Câmara usa a câmera para tirar a selfie de cadastro de visitante e registrar imagens anexadas às demandas.",
         "NSPhotoLibraryUsageDescription": "A Câmara acessa suas fotos somente quando você escolhe imagens para anexar a uma demanda ou solicitação.",
@@ -27,13 +26,13 @@
         "LSApplicationQueriesSchemes": [
           "itms-apps"
         ],
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDisplayName": "CM Aracoiaba"
       }
     },
     "android": {
-      "package": "com.blutecnologias.appcamara",
-      "versionCode": 2,
-      "googleServicesFile": "./services/firebase/paraipaba/google-services.json",
+      "package": "com.cmaracoiaba.blu",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#ECECEC",
         "foregroundImage": "./assets/icon.png",
@@ -74,21 +73,6 @@
         }
       ]
     ],
-    "extra": {
-      "eas": {
-        "projectId": "a4515ae1-c9e6-4aa1-a5f9-ae420ea3d93c"
-      },
-      "name": "CM Paraipaba",
-      "slug": "cm-paraipaba",
-      "bundleIdentifier": "com.blutecnoligias.appcamara",
-      "flavorId": "paraipaba",
-      "theme": {
-        "primary": "#025AA1",
-        "secondary": "#f9c204",
-        "background": "#f8fafc",
-        "text": "#0f172a"
-      }
-    },
     "runtimeVersion": {
       "policy": "appVersion"
     }

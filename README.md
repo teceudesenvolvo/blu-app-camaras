@@ -1,4 +1,4 @@
-# Blu App Câmaras
+# App Câmara de Araçoiaba
 
 Aplicativo white-label para Câmaras Municipais. O código de telas e serviços é compartilhado; cada clone possui identidade visual, Firebase, aplicativos nativos, projeto EAS e publicação próprios.
 
@@ -11,6 +11,10 @@ Aplicativo white-label para Câmaras Municipais. O código de telas e serviços 
 - Xcode e CocoaPods para desenvolvimento iOS local
 - Android Studio/SDK para desenvolvimento Android local
 - contas Apple Developer/App Store Connect e Google Play Console para publicar
+
+## Configuração pendente para builds de loja
+
+Os dados enviados configuram o Firebase Web. Para builds nativos e publicação, este clone ainda precisa dos arquivos `GoogleService-Info.plist` e `google-services.json` registrados para o bundle/package de Araçoiaba, além de um `easProjectId` próprio. O logo, ícone e splash atuais ainda são os assets herdados do matriz e devem ser substituídos pela identidade visual oficial antes de publicar. As credenciais de App Store Connect e Google Play também precisam ser cadastradas nas contas da Câmara.
 
 ## Como clonar
 
@@ -25,17 +29,40 @@ O fluxo normal não exige `CAMARA=...`. Quando existe apenas um diretório em `f
 
 ## Configuração do tenant
 
-1. Copie `flavors/paraipaba` para `flavors/<slug>`.
+1. Este clone usa `flavors/aracoiaba` e o projeto Firebase `cm-aracoiaba`.
 2. Edite `flavors/<slug>/config.json` com nome, município, UF, módulos, cores, assets, identificadores nativos e projeto EAS.
 3. Remova o flavor de exemplo ou mantenha somente um `config.json` no clone. O slug do diretório deve ser igual a `flavorId`.
-4. Substitua os assets referenciados no JSON e confirme que todos os arquivos existem.
-5. Registre um novo Bundle Identifier na Apple e um novo package name no Google Play.
-6. Gere os arquivos nativos do Firebase para os dois aplicativos:
+4. Substitua os assets referenciados no JSON pela identidade visual oficial da Câmara.
+5. Confirme/registre o Bundle Identifier e o package name nas contas de publicação de Araçoiaba.
+6. Gere os arquivos nativos do Firebase para os dois aplicativos no projeto `cm-aracoiaba`:
    - iOS: `services/firebase/<slug>/GoogleService-Info.plist`
    - Android: `flavors/<slug>/google-services.json`
-7. Atualize `ios.bundleIdentifier`, `android.package`, `googleServicesFile` e `easProjectId` no flavor.
+7. Configure `googleServicesFile` e `easProjectId` no flavor após criar o projeto EAS de Araçoiaba.
 
 O código compartilhado fica em `src/`. Não troque a Câmara editando telas ou criando condicionais espalhadas pelo app; a configuração deve ficar no flavor e no `.env`.
+
+## Alterar nome e ícone do aplicativo
+
+Use o comando abaixo no clone da Câmara para definir o nome exibido no dispositivo e fornecer um ícone PNG quadrado de pelo menos 1024 × 1024 pixels:
+
+```sh
+npm run app:identity -- \
+  --name "Câmara Municipal de Exemplo" \
+  --icon ./identidade/icone-1024.png
+```
+
+O script atualiza `name` e o caminho do ícone no arquivo do flavor, além de copiar o PNG para `flavors/<slug>/assets/app-icon.png`. Ele configura o ícone adaptativo do Android e o ícone do iOS e favicon pelo `app.config.js`. Para revisar sem gravar arquivos, acrescente `--dry-run`. Se o clone tiver mais de um flavor, informe `--flavor <slug>`.
+
+Essa mudança não exige editar componentes ou telas, mas nome e ícone fazem parte do pacote nativo. Gere e distribua um novo build para que apareçam no iOS e Android:
+
+```sh
+npx expo prebuild --clean
+npx expo run:ios
+# ou
+npx expo run:android
+```
+
+Em produção, faça um novo EAS Build e publique a versão atualizada nas lojas. Alterações no portal ou uma atualização OTA não substituem os ícones nem o nome já instalados no dispositivo.
 
 A TV Câmara prioriza `system-control/portal.integrations.youtubeApiUrl`, configurado pelo portal. O endpoint derivado do projeto Firebase do build permanece apenas como fallback para instalações que ainda não publicaram essa configuração.
 
@@ -49,7 +76,7 @@ As telas podem usar collections como `noticias`, `users`, `balcao-cidadao` e `ve
 
 Ao criar um clone, não altere essas telas para trocar o Firebase. Troque apenas `.env`, `config.json`, arquivos Google Services, `firebase use --add` e os secrets das Functions. Assim, uma atualização do núcleo continua aplicável aos repositórios clonados.
 
-Os únicos pontos que podem conter dados do tenant são configuração, assets, regras e backend de implantação. O `config:check` valida também a existência dos dois arquivos nativos do Firebase antes de iniciar um build.
+Os únicos pontos que podem conter dados do tenant são configuração, assets, regras e backend de implantação. O `config:check` valida a existência dos arquivos nativos do Firebase quando seus caminhos forem configurados.
 
 ## Firebase por clone
 
@@ -78,7 +105,7 @@ npx firebase-tools use --add <firebase-project-id>
 
 O comando `firebase use --add` cria o `.firebaserc` local do clone. Confira se ele aponta para o mesmo `EXPO_PUBLIC_FIREBASE_PROJECT_ID` do `.env`.
 
-Inicialize ou valide Authentication, Firestore, Realtime Database (se usado), Storage, Functions e Cloud Messaging no console Firebase.
+O `.firebaserc` deste clone já seleciona `cm-aracoiaba`. Inicialize ou valide Authentication, Firestore, Realtime Database (se usado), Storage, Functions e Cloud Messaging no console Firebase.
 
 Publique regras, índices e Functions no projeto correto:
 
@@ -98,7 +125,7 @@ Crie `functions/.env.<firebase-project-id>` a partir de `functions/.env.example`
 npx firebase-tools functions:secrets:set GMAIL_APP_PASSWORD --project <firebase-project-id>
 ```
 
-As Functions usam `APP_FLAVOR_ID`, `APP_DISPLAY_NAME`, `APP_STORE_IOS_URL` e `APP_STORE_ANDROID_URL` para notificações e links. Não deixe URLs, nomes ou IDs de Paraipaba no clone novo.
+As Functions usam `APP_FLAVOR_ID`, `APP_DISPLAY_NAME`, `APP_STORE_IOS_URL` e `APP_STORE_ANDROID_URL` para notificações e links. Configure os valores de Araçoiaba no ambiente do projeto `cm-aracoiaba` antes do deploy.
 
 ## Desenvolvimento local
 
@@ -112,8 +139,8 @@ npx expo start --clear
 Para selecionar explicitamente um flavor durante uma migração:
 
 ```sh
-CAMARA=paraipaba npx expo start --clear
-CAMARA=paraipaba npx expo config --type public
+CAMARA=aracoiaba npx expo start --clear
+CAMARA=aracoiaba npx expo config --type public
 ```
 
 Expo Go não substitui um development build quando o app usa módulos nativos como câmera, notificações ou configurações nativas do Firebase. Use `npx expo run:ios`, `npx expo run:android` ou um build EAS de desenvolvimento.

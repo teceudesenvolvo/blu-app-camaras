@@ -8,8 +8,8 @@ const nodemailer = require('nodemailer'); // Keep nodemailer for email sending
 
 admin.initializeApp();
 
-const APP_FLAVOR_ID = process.env.APP_FLAVOR_ID || 'paraipaba';
-const APP_DISPLAY_NAME = process.env.APP_DISPLAY_NAME || 'Câmara Municipal';
+const APP_FLAVOR_ID = process.env.APP_FLAVOR_ID || 'aracoiaba';
+const APP_DISPLAY_NAME = process.env.APP_DISPLAY_NAME || 'Câmara Municipal de Araçoiaba';
 const APP_STORE_IOS_URL = process.env.APP_STORE_IOS_URL || '';
 const APP_STORE_ANDROID_URL = process.env.APP_STORE_ANDROID_URL || '';
 

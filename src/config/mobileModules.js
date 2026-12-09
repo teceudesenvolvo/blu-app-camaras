@@ -91,7 +91,7 @@ const STAFF_MODULES = {
 const defaultRolePermission = (role, moduleId) =>
   ['Admin', 'Administrador'].includes(role) || Boolean(STAFF_MODULES[moduleId]?.includes(role));
 
-const isSystemRootEmail = (settings, email) => {
+export const isSystemRootEmail = (settings, email) => {
   const roots = (Array.isArray(settings?.security?.rootEmails) ? settings.security.rootEmails : [])
     .map(value => String(value || '').trim().toLowerCase())
     .filter(Boolean);

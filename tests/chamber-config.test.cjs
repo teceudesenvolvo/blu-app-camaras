@@ -2,19 +2,23 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const base = require('../app.json').expo;
 
-test('preserves released Paraipaba identifiers and isolates update project', () => {
+test('uses Aracoiaba branding and Firebase without inheriting matrix tenant IDs', () => {
   const original = process.env.CAMARA;
-  process.env.CAMARA = 'paraipaba';
+  process.env.CAMARA = 'aracoiaba';
   try {
     const resolve = require('../app.config');
     const result = resolve({ config: structuredClone(base) });
-    assert.equal(result.ios.bundleIdentifier, 'com.bluappcmparaipaba');
-    assert.equal(result.android.package, 'com.blutecnologias.appcamara');
-    assert.equal(result.extra.firebase.projectId, 'blu-app-camara');
-    assert.equal(result.updates.url, 'https://u.expo.dev/' + result.extra.eas.projectId);
-    assert.equal(result.extra.flavorId, 'paraipaba');
-    assert.equal(result.version, base.version);
-    assert.match(result.extra.videosEndpoint, /southamerica-east1-blu-app-camara/);
+    assert.equal(result.name, 'CM Aracoiaba');
+    assert.equal(result.ios.infoPlist.CFBundleDisplayName, 'CM Aracoiaba');
+    assert.equal(result.ios.bundleIdentifier, 'com.cmaracoiaba.blu');
+    assert.equal(result.android.package, 'com.cmaracoiaba.blu');
+    assert.equal(result.extra.firebase.projectId, 'cm-aracoiaba');
+    assert.equal(result.extra.firebase.authDomain, 'cm-aracoiaba.firebaseapp.com');
+    assert.equal(result.extra.flavorId, 'aracoiaba');
+    assert.equal(result.extra.eas.projectId, undefined);
+    assert.match(result.extra.videosEndpoint, /southamerica-east1-cm-aracoiaba/);
+    assert.equal(result.ios.googleServicesFile, undefined);
+    assert.equal(result.android.googleServicesFile, undefined);
   } finally {
     if (original === undefined) delete process.env.CAMARA;
     else process.env.CAMARA = original;
@@ -27,19 +31,19 @@ test('selects the only configured flavor without CAMARA', () => {
   try {
     const resolve = require('../app.config');
     const result = resolve({ config: structuredClone(base) });
-    assert.equal(result.extra.flavorId, 'paraipaba');
-    assert.equal(result.extra.firebase.projectId, 'blu-app-camara');
+    assert.equal(result.extra.flavorId, 'aracoiaba');
+    assert.equal(result.extra.firebase.projectId, 'cm-aracoiaba');
   } finally {
     if (original === undefined) delete process.env.CAMARA;
     else process.env.CAMARA = original;
   }
 });
 
-test('unknown or invalid chambers never fall back to Paraipaba', () => {
+test('unknown or invalid chambers never fall back to Araçoiaba', () => {
   const original = process.env.CAMARA;
   try {
     const resolve = require('../app.config');
-    for (const chamber of ['nao-configurada', '../paraipaba']) {
+    for (const chamber of ['nao-configurada', '../aracoiaba']) {
       process.env.CAMARA = chamber;
       assert.throws(() => resolve({ config: structuredClone(base) }));
     }

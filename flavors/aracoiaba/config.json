@@ -1,30 +1,28 @@
 {
-  "name": "CM Paraipaba",
-  "slug": "cm-paraipaba",
-  "flavorId": "paraipaba",
+  "name": "CM Aracoiaba",
+  "slug": "camara-aracoiaba-mobile",
+  "flavorId": "aracoiaba",
   "theme": {
-    "primary": "#025AA1",
-    "secondary": "#f9c204",
+    "primary": "#176B45",
+    "secondary": "#D7B75A",
     "background": "#f8fafc",
     "text": "#0f172a"
   },
-  "institutionName": "Câmara Municipal de Paraipaba",
-  "cityName": "Câmara de Paraipaba",
-  "municipality": "Paraipaba",
+  "institutionName": "Câmara Municipal de Araçoiaba",
+  "cityName": "Câmara de Araçoiaba",
+  "municipality": "Araçoiaba",
   "state": "ce",
-  "cnpj": "35076017000107",
-  "cityId": "paraipaba",
-  "firebaseCollection": "cities/paraipaba",
-  "primaryColor": "#004a99",
-  "secondaryColor": "#ffab00",
+  "cityId": "aracoiaba",
+  "firebaseCollection": "cities/aracoiaba",
+  "primaryColor": "#176B45",
+  "secondaryColor": "#D7B75A",
   "modules": {
     "hasProcon": true,
     "hasTvCamara": true
   },
   "ios": {
     "supportsTablet": true,
-    "bundleIdentifier": "com.bluappcmparaipaba",
-    "googleServicesFile": "./services/firebase/paraipaba/GoogleService-Info.plist",
+    "bundleIdentifier": "com.cmaracoiaba.blu",
     "infoPlist": {
       "NSCameraUsageDescription": "A Câmara usa a câmera para tirar a selfie de cadastro de visitante e anexar imagens às demandas.",
       "NSPhotoLibraryUsageDescription": "A Câmara acessa suas fotos somente quando você escolhe imagens para anexar a uma demanda.",
@@ -33,13 +31,13 @@
       "LSApplicationQueriesSchemes": [
         "itms-apps"
       ],
-      "ITSAppUsesNonExemptEncryption": false
+      "ITSAppUsesNonExemptEncryption": false,
+      "CFBundleDisplayName": "CM Aracoiaba"
     }
   },
   "android": {
-    "package": "com.blutecnologias.appcamara",
-    "versionCode": 2,
-    "googleServicesFile": "./services/firebase/paraipaba/google-services.json",
+    "package": "com.cmaracoiaba.blu",
+    "versionCode": 1,
     "adaptiveIcon": {
       "backgroundColor": "#ECECEC",
       "foregroundImage": "./assets/icon.png",
@@ -50,18 +48,17 @@
   "assets": {
     "icon": "./assets/icon.png",
     "splash": "./assets/splash.png",
-    "logo": "./assets/logo-camara-paraipaba.png"
+    "logo": "./assets/logo.png"
   },
-  "easProjectId": "a4515ae1-c9e6-4aa1-a5f9-ae420ea3d93c",
+  "easProjectId": "bf51f2f3-eab7-4d6a-baee-86644413dc45",
   "firebase": {
-    "apiKey": "AIzaSyDc1N9npL8gvdaR1s2vXZlEk29pG8hLYTA",
-    "authDomain": "blu-app-camara.firebaseapp.com",
-    "databaseURL": "https://blu-app-camara-default-rtdb.firebaseio.com",
-    "projectId": "blu-app-camara",
-    "storageBucket": "blu-app-camara.firebasestorage.app",
-    "messagingSenderId": "1070248841383",
-    "appId": "1:1070248841383:web:1df6b381187a6f296bcb82",
-    "measurementId": "G-2Y562TKJW3"
+    "apiKey": "AIzaSyD81csDCAr8R6co2G7YjK4oRqBgVmQWOrw",
+    "authDomain": "cm-aracoiaba.firebaseapp.com",
+    "projectId": "cm-aracoiaba",
+    "storageBucket": "cm-aracoiaba.firebasestorage.app",
+    "messagingSenderId": "957454409987",
+    "appId": "1:957454409987:web:a51453b675e1a072b60936",
+    "measurementId": "G-BELVN503M8"
   },
   "functionsRegion": "us-central1",
   "youtubeRegion": "southamerica-east1"
