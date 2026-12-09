@@ -78,7 +78,7 @@ const SERVICES = [
   { module: 'procon', screen: 'Procon', icon: 'shield-checkmark-outline', title: 'PROCON', description: 'Reclamações e agendamentos.' },
   { module: 'recepcao', screen: 'AdminRecepcao', icon: 'qr-code-outline', title: 'Recepção', description: 'Leia QR Codes e confirme agendamentos.', adminOnly: true },
   { module: 'whatsapp', screen: 'AdminWhatsApp', icon: 'logo-whatsapp', title: 'Gestão do WhatsApp', description: 'Acompanhe conversas e solicitações recebidas.', adminOnly: true },
-  { module: 'popups', screen: 'AdminPopups', icon: 'message-badge-outline', title: 'Pop-ups institucionais', description: 'Configure avisos exibidos no aplicativo e no portal.', systemAdminOnly: true },
+  { module: 'popups', screen: 'AdminPopups', icon: 'chatbox-ellipses-outline', title: 'Pop-ups institucionais', description: 'Configure avisos exibidos no aplicativo e no portal.', systemAdminOnly: true },
 ];
 
 export default function AtendimentosScreen({ navigation }) {

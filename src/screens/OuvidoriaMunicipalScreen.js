@@ -7,6 +7,7 @@ import { ActivityIndicator, Alert, Modal, View } from 'react-native';
 import styled, { useTheme } from 'styled-components/native';
 import { firestore } from '../../services/firebaseConfig';
 import { uploadFileToStorage } from '../../services/storageService';
+import { goBackOrHome } from '../components/PortalScaffold';
 import { AuthContext } from '../context/AuthContext';
 
 const flavorId = chamberConfig.flavorId;
@@ -323,7 +324,7 @@ export default function OuvidoriaMunicipalScreen({ navigation }) {
             await setDoc(docRef, { id: docRef.id }, { merge: true });
 
             Alert.alert('Sucesso', 'Sua manifestação foi enviada com sucesso!', [
-                { text: 'OK', onPress: () => navigation.goBack() }
+                { text: 'OK', onPress: () => goBackOrHome(navigation) }
             ]);
         } catch (error) {
             console.error('Erro ao enviar ouvidoria:', error);
@@ -336,7 +337,7 @@ export default function OuvidoriaMunicipalScreen({ navigation }) {
     return (
         <Container showsVerticalScrollIndicator={false}>
             <HeaderContainer>
-                <BackButton onPress={() => navigation.goBack()}>
+                <BackButton onPress={() => goBackOrHome(navigation)}>
                     <Ionicons name="arrow-back" size={24} color={theme.portal.primary} />
                 </BackButton>
                 <HeaderTextGroup>
@@ -438,7 +439,7 @@ export default function OuvidoriaMunicipalScreen({ navigation }) {
                     )}
                 </ConfirmButton>
 
-                <ReturnButton onPress={() => navigation.goBack()}>
+                <ReturnButton onPress={() => goBackOrHome(navigation)}>
                     <ReturnText>← Voltar</ReturnText>
                 </ReturnButton>
             </FormContainer>

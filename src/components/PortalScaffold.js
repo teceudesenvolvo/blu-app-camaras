@@ -139,6 +139,18 @@ export const PortalIconBadge = styled.View`
   justify-content: center;
 `;
 
+export function goBackOrHome(navigation) {
+  if (navigation?.canGoBack?.()) {
+    navigation.goBack();
+    return;
+  }
+  if (typeof navigation?.canGoBack !== 'function' && typeof navigation?.goBack === 'function') {
+    navigation.goBack();
+    return;
+  }
+  navigation?.navigate?.('MainTabs', { screen: 'Inicio' });
+}
+
 export function PortalScreenHeader({ navigation, title, eyebrow, subtitle, canGoBack = true }) {
   const { settings } = useSystemControl();
   const tenantName = settings?.tenant?.name || 'Câmara Municipal';
@@ -151,7 +163,7 @@ export function PortalScreenHeader({ navigation, title, eyebrow, subtitle, canGo
     <PortalHeader compact>
       <PortalHeaderRow>
         {canGoBack ? (
-          <PortalBackButton onPress={() => navigation.goBack()} activeOpacity={0.75}>
+          <PortalBackButton onPress={() => goBackOrHome(navigation)} activeOpacity={0.75}>
             <Ionicons name="arrow-back" size={22} color={portalTheme.primary} />
           </PortalBackButton>
         ) : null}

@@ -236,12 +236,16 @@ export default function LicitacoesScreen({ navigation }) {
     if (pageNumber === 1) setLoading(true);
     else setLoadingMore(true);
 
-    try {
-      const config = settings?.integrations?.procurementApi;
-      if (!config?.enabled || !config.url) {
-        throw new Error('A API de licitações ainda não foi configurada ou ativada no Controle do Sistema.');
-      }
+    const config = settings?.integrations?.procurementApi;
+    if (!config?.enabled || !config.url) {
+      setApiError('O PNCP não está carregando no momento. Tente novamente em instantes.');
+      if (pageNumber === 1) setLicitacoes([]);
+      setLoading(false);
+      setLoadingMore(false);
+      return;
+    }
 
+    try {
       const configuredUrl = String(config.url).replaceAll('{cnpj}', String(config.organizationCnpj || '').replace(/\D/g, ''));
       const dataInicial = `${selectedYear}0101`;
       const dataFinal = `${selectedYear}1231`;

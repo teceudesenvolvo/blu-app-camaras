@@ -39,6 +39,32 @@ test('selects the only configured flavor without CAMARA', () => {
   }
 });
 
+test('accepts Firebase and region variables with the Portal REACT_APP prefix', () => {
+  const keys = [
+    'CAMARA',
+    'REACT_APP_FIREBASE_PROJECT_ID',
+    'REACT_APP_FIREBASE_FUNCTIONS_REGION',
+    'REACT_APP_FIREBASE_YOUTUBE_FUNCTIONS_REGION',
+  ];
+  const original = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+  process.env.CAMARA = 'aracoiaba';
+  process.env.REACT_APP_FIREBASE_PROJECT_ID = 'portal-project-test';
+  process.env.REACT_APP_FIREBASE_FUNCTIONS_REGION = 'northamerica-northeast1';
+  process.env.REACT_APP_FIREBASE_YOUTUBE_FUNCTIONS_REGION = 'southamerica-east1';
+  try {
+    const resolve = require('../app.config');
+    const result = resolve({ config: structuredClone(base) });
+    assert.equal(result.extra.firebase.projectId, 'portal-project-test');
+    assert.equal(result.extra.functionsRegion, 'northamerica-northeast1');
+    assert.match(result.extra.videosEndpoint, /^https:\/\/southamerica-east1-portal-project-test\./);
+  } finally {
+    for (const key of keys) {
+      if (original[key] === undefined) delete process.env[key];
+      else process.env[key] = original[key];
+    }
+  }
+});
+
 test('unknown or invalid chambers never fall back to Araçoiaba', () => {
   const original = process.env.CAMARA;
   try {

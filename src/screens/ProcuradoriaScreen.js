@@ -140,6 +140,7 @@ export default function ProcuradoriaScreen({ navigation }) {
   const { user } = useContext(AuthContext);
   const [panicLoading, setPanicLoading] = useState(false);
   const [userProfile, setUserProfile] = useState(null);
+  const [locationConsent, setLocationConsent] = useState(false);
 
   useEffect(() => {
     if (!user?.uid) return undefined;
@@ -155,13 +156,24 @@ export default function ProcuradoriaScreen({ navigation }) {
     );
   }, [user?.uid]);
 
+  useEffect(() => {
+    if (!user?.uid) return undefined;
+    return onSnapshot(
+      doc(firestore, 'procuradoria-mulher-btn-panico', user.uid),
+      snapshot => setLocationConsent(snapshot.exists() && snapshot.data().locationBackgroundConsent === true),
+      error => console.error('Falha ao consultar o consentimento de localização:', error),
+    );
+  }, [user?.uid]);
+
   const userSex = String(userProfile?.sexo || userProfile?.gender || '').trim().toLowerCase();
   const canUsePanicButton = ['feminino', 'feminina', 'mulher', 'female'].includes(userSex);
 
   const handlePanic = async () => {
     Alert.alert(
       "CONFIRMAR ALERTA",
-      "O alerta enviará sua localização atual e tentará atualizá-la a cada 5 segundos por até 4 horas, inclusive com o aplicativo em segundo plano.",
+      locationConsent
+        ? "O alerta enviará sua posição atual ao contato de confiança e, se a permissão “Sempre” estiver ativa, tentará atualizá-la em segundo plano por até 4 horas."
+        : "O alerta enviará sua posição atual ao contato de confiança. Atualizações em segundo plano estão desativadas porque não há consentimento ativo.",
       [
         { text: "Cancelar", style: "cancel" },
         {
@@ -178,7 +190,9 @@ export default function ProcuradoriaScreen({ navigation }) {
                 return;
               }
 
-              const backgroundPermission = await Location.getBackgroundPermissionsAsync();
+              const backgroundPermission = locationConsent
+                ? await Location.getBackgroundPermissionsAsync()
+                : { status: 'denied' };
 
               const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
               let address = "Localização via GPS";
@@ -206,7 +220,9 @@ export default function ProcuradoriaScreen({ navigation }) {
                 timestamp: serverTimestamp(),
                 locationUpdatedAt: serverTimestamp(),
                 trackingUntil: new Date(expiresAt),
-                trackingStatus: backgroundPermission.status === 'granted' ? 'active' : 'permission_missing',
+                locationBackgroundConsent: locationConsent,
+                locationConsentVersion: locationConsent ? 'panic-location-v1' : null,
+                trackingStatus: backgroundPermission.status === 'granted' ? 'active' : locationConsent ? 'permission_missing' : 'consent_missing',
               });
 
               if (backgroundPermission.status === 'granted') {
@@ -219,7 +235,12 @@ export default function ProcuradoriaScreen({ navigation }) {
                   Alert.alert("ALERTA ENVIADO", "Sua localização atual foi enviada, mas não foi possível iniciar as atualizações em segundo plano. Verifique a permissão de localização “Sempre” nos Ajustes.");
                 }
               } else {
-                Alert.alert("ALERTA ENVIADO", "Sua localização atual foi enviada. Para compartilhar novas posições por até 4 horas, ative o acesso à localização “Sempre” no cadastro do contato de confiança.");
+                Alert.alert(
+                  "ALERTA ENVIADO",
+                  locationConsent
+                    ? "Sua posição atual foi enviada. Para receber atualizações contínuas, confira se a permissão de localização “Sempre” está ativa nos Ajustes."
+                    : "Sua posição atual foi enviada. Para ativar atualizações contínuas por até 4 horas, autorize o compartilhamento no cadastro do contato de confiança.",
+                );
               }
             } catch (error) {
               console.error(error);

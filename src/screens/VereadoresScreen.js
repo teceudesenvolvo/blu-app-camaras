@@ -10,6 +10,7 @@ import styled, { useTheme } from 'styled-components/native';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { getDownloadURL, ref as storageRef } from 'firebase/storage';
 import { firestore, storage } from '../../services/firebaseConfig';
+import { goBackOrHome } from '../components/PortalScaffold';
 import { useMobileModules } from '../context/MobileModulesContext';
 import { useSystemControl } from '../context/SystemControlContext';
 
@@ -309,7 +310,7 @@ export default function VereadoresScreen({ navigation }) {
     <Container>
       <Header>
         <HeaderRow>
-          <BackButton onPress={() => navigation.goBack()} activeOpacity={0.75}>
+          <BackButton onPress={() => goBackOrHome(navigation)} activeOpacity={0.75}>
             <MaterialCommunityIcons name="arrow-left" size={23} color={theme.portal.primary} />
           </BackButton>
           <HeaderContent>
