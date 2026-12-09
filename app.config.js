@@ -67,7 +67,15 @@ module.exports = ({ config }) => {
   }
   const baseAndroid = { ...config.android };
   delete baseAndroid.googleServicesFile;
-  const android = { ...baseAndroid, ...tenantAndroid };
+  const android = {
+    ...baseAndroid,
+    ...tenantAndroid,
+    blockedPermissions: [...new Set([
+      ...(baseAndroid.blockedPermissions || []),
+      ...(tenantAndroid.blockedPermissions || []),
+      'android.permission.ACCESS_BACKGROUND_LOCATION',
+    ])],
+  };
   return {
     ...config,
     name: tenant.name,

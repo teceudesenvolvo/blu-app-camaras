@@ -37,7 +37,7 @@
   },
   "android": {
     "package": "com.cmaracoiaba.blu",
-    "versionCode": 1,
+    "versionCode": 6,
     "adaptiveIcon": {
       "backgroundColor": "#ECECEC",
       "foregroundImage": "./assets/icon.png",

@@ -2,7 +2,7 @@ import chamberConfig from '../config';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Location from 'expo-location';
-import { addDoc, collection, doc, onSnapshot, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { addDoc, collection, doc, onSnapshot, serverTimestamp } from 'firebase/firestore';
 import { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert } from 'react-native';
 import styled from 'styled-components/native';
@@ -14,7 +14,6 @@ import {
   PortalScreenHeader,
 } from '../components/PortalScaffold';
 import { AuthContext } from '../context/AuthContext';
-import { startPanicLocationTracking } from '../services/panicLocationTask';
 import { portalGradients, portalTheme } from '../styles/portalTheme';
 
 const flavorId = chamberConfig.flavorId;
@@ -140,7 +139,6 @@ export default function ProcuradoriaScreen({ navigation }) {
   const { user } = useContext(AuthContext);
   const [panicLoading, setPanicLoading] = useState(false);
   const [userProfile, setUserProfile] = useState(null);
-  const [locationConsent, setLocationConsent] = useState(false);
 
   useEffect(() => {
     if (!user?.uid) return undefined;
@@ -156,24 +154,13 @@ export default function ProcuradoriaScreen({ navigation }) {
     );
   }, [user?.uid]);
 
-  useEffect(() => {
-    if (!user?.uid) return undefined;
-    return onSnapshot(
-      doc(firestore, 'procuradoria-mulher-btn-panico', user.uid),
-      snapshot => setLocationConsent(snapshot.exists() && snapshot.data().locationBackgroundConsent === true),
-      error => console.error('Falha ao consultar o consentimento de localização:', error),
-    );
-  }, [user?.uid]);
-
   const userSex = String(userProfile?.sexo || userProfile?.gender || '').trim().toLowerCase();
   const canUsePanicButton = ['feminino', 'feminina', 'mulher', 'female'].includes(userSex);
 
   const handlePanic = async () => {
     Alert.alert(
       "CONFIRMAR ALERTA",
-      locationConsent
-        ? "O alerta enviará sua posição atual ao contato de confiança e, se a permissão “Sempre” estiver ativa, tentará atualizá-la em segundo plano por até 4 horas."
-        : "O alerta enviará sua posição atual ao contato de confiança. Atualizações em segundo plano estão desativadas porque não há consentimento ativo.",
+      "Ao confirmar, o app solicitará acesso à localização durante o uso, se necessário, e enviará uma única posição ao contato de confiança e à equipe autorizada. O app não continuará rastreando sua localização após o envio.",
       [
         { text: "Cancelar", style: "cancel" },
         {
@@ -189,10 +176,6 @@ export default function ProcuradoriaScreen({ navigation }) {
                 Alert.alert("Localização necessária", "Permita o acesso à localização para enviar o alerta de pânico.");
                 return;
               }
-
-              const backgroundPermission = locationConsent
-                ? await Location.getBackgroundPermissionsAsync()
-                : { status: 'denied' };
 
               const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
               let address = "Localização via GPS";
@@ -210,8 +193,7 @@ export default function ProcuradoriaScreen({ navigation }) {
                 console.log('Erro reverse geocode', e);
               }
 
-              const expiresAt = Date.now() + 4 * 60 * 60 * 1000;
-              const alertRef = await addDoc(collection(firestore, 'panic-alerts'), {
+              await addDoc(collection(firestore, 'panic-alerts'), {
                 flavorId,
                 userId: user.uid,
                 lat: location.coords.latitude,
@@ -219,29 +201,9 @@ export default function ProcuradoriaScreen({ navigation }) {
                 address,
                 timestamp: serverTimestamp(),
                 locationUpdatedAt: serverTimestamp(),
-                trackingUntil: new Date(expiresAt),
-                locationBackgroundConsent: locationConsent,
-                locationConsentVersion: locationConsent ? 'panic-location-v1' : null,
-                trackingStatus: backgroundPermission.status === 'granted' ? 'active' : locationConsent ? 'permission_missing' : 'consent_missing',
+                locationMode: 'point_in_time',
               });
-
-              if (backgroundPermission.status === 'granted') {
-                try {
-                  await startPanicLocationTracking(alertRef.id, expiresAt);
-                  Alert.alert("ALERTA ENVIADO", "Sua localização foi enviada e será atualizada por até 4 horas enquanto o acesso “Sempre” estiver permitido e o sistema operacional mantiver o rastreamento ativo.");
-                } catch (trackingError) {
-                  console.error('Não foi possível iniciar o rastreamento do alerta:', trackingError);
-                  await updateDoc(alertRef, { trackingStatus: 'interrupted' });
-                  Alert.alert("ALERTA ENVIADO", "Sua localização atual foi enviada, mas não foi possível iniciar as atualizações em segundo plano. Verifique a permissão de localização “Sempre” nos Ajustes.");
-                }
-              } else {
-                Alert.alert(
-                  "ALERTA ENVIADO",
-                  locationConsent
-                    ? "Sua posição atual foi enviada. Para receber atualizações contínuas, confira se a permissão de localização “Sempre” está ativa nos Ajustes."
-                    : "Sua posição atual foi enviada. Para ativar atualizações contínuas por até 4 horas, autorize o compartilhamento no cadastro do contato de confiança.",
-                );
-              }
+              Alert.alert("ALERTA ENVIADO", "Sua posição atual foi enviada ao contato de confiança e à equipe autorizada. O app não continuará rastreando sua localização.");
             } catch (error) {
               console.error(error);
               Alert.alert("Erro", "Houve um problema ao acionar o pânico. Tente novamente.");

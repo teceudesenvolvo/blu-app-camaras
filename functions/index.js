@@ -345,9 +345,7 @@ const handlePanicAlert = onDocumentCreated(
                     contactUserId, 
                     flavorId, 
                     '🆘 PEDIDO DE SOCORRO!', 
-                    alert.trackingStatus === 'active'
-                        ? `${victimName} precisa de ajuda urgente! Abra o mapa para acompanhar a localização em tempo real.`
-                        : `${victimName} precisa de ajuda urgente! A localização atual foi enviada, mas o rastreamento ao vivo não está ativo.`,
+                    `${victimName} precisa de ajuda urgente! Abra o mapa para ver a posição registrada no momento do alerta.`,
                     {
                         screen: 'PanicLocation',
                         type: 'panic-alert',
@@ -357,7 +355,6 @@ const handlePanicAlert = onDocumentCreated(
                         lng: alert.lng,
                         victimName,
                         address: alert.address || '',
-                        trackingUntil: alert.trackingUntil?.toMillis?.() ?? null,
                     }
                 );
             }
@@ -371,80 +368,6 @@ const handlePanicAlert = onDocumentCreated(
 );
 
 exports.handlePanicAlert = handlePanicAlert;
-
-exports.syncPanicAlertLiveLocation = onDocumentUpdated(
-    { document: 'panic-alerts/{alertId}', retry: true },
-    async (event) => {
-        const before = event.data?.before?.data();
-        const after = event.data?.after?.data();
-        if (!before || !after || !after.userId) return null;
-        if (before.lat === after.lat && before.lng === after.lng && before.trackingStatus === after.trackingStatus && before.status === after.status && before.victimName === after.victimName) return null;
-
-        try {
-            const db = admin.firestore();
-            const contactSnapshot = await db.collection('procuradoria-mulher-btn-panico').doc(after.userId).get();
-            const contact = contactSnapshot.exists ? contactSnapshot.data() : {};
-            const contactUserId = contact.trustedContactUserId || await findUserIdByEmail(contact.email);
-            if (!contactUserId) return null;
-
-            const ownerSnapshot = await db.collection('users').doc(after.userId).get();
-            const owner = ownerSnapshot.exists ? ownerSnapshot.data() : {};
-            const contactUserRef = db.collection('users').doc(contactUserId);
-            const incomingLocation = {
-                    alertId: event.params.alertId,
-                    ownerUserId: after.userId,
-                    victimName: after.victimName || owner.name || owner.nome || 'Não identificada',
-                    lat: after.lat ?? null,
-                    lng: after.lng ?? null,
-                    accuracy: after.accuracy ?? null,
-                    address: after.address || '',
-                    locationUpdatedAt: after.locationUpdatedAt || after.timestamp || admin.firestore.FieldValue.serverTimestamp(),
-                    trackingUntil: after.trackingUntil || null,
-                    trackingStatus: after.trackingStatus || 'active',
-            };
-
-            await db.runTransaction(async transaction => {
-                const contactUserSnapshot = await transaction.get(contactUserRef);
-                const currentLocation = contactUserSnapshot.data()?.activePanicAlert;
-                if (after.trackingStatus === 'completed') {
-                    if (currentLocation?.alertId === event.params.alertId) {
-                        transaction.set(contactUserRef, { activePanicAlert: null }, { merge: true });
-                    }
-                    return;
-                }
-
-                const currentUpdatedAt = currentLocation?.locationUpdatedAt?.toMillis?.() || 0;
-                const incomingUpdatedAt = after.locationUpdatedAt?.toMillis?.() || after.timestamp?.toMillis?.() || 0;
-                if (currentLocation?.alertId === event.params.alertId && currentUpdatedAt > incomingUpdatedAt) return;
-                transaction.set(contactUserRef, { activePanicAlert: incomingLocation }, { merge: true });
-            });
-        } catch (error) {
-            console.error(`Falha ao atualizar a posição do alerta ${event.params.alertId} para o contato:`, error);
-            throw error;
-        }
-        return null;
-    }
-);
-
-exports.expirePanicLocationShares = onSchedule('every 1 minutes', async () => {
-    const db = admin.firestore();
-    const activeAlerts = await db.collection('panic-alerts')
-        .where('trackingStatus', '==', 'active')
-        .get();
-    const expiredAlerts = activeAlerts.docs.filter(alertDoc => {
-        const expiresAt = alertDoc.data().trackingUntil?.toMillis?.();
-        return Number.isFinite(expiresAt) && expiresAt <= Date.now();
-    });
-
-    for (let index = 0; index < expiredAlerts.length; index += 400) {
-        const batch = db.batch();
-        expiredAlerts.slice(index, index + 400).forEach(alertDoc => batch.update(alertDoc.ref, {
-            trackingStatus: 'completed',
-            trackingEndedAt: admin.firestore.FieldValue.serverTimestamp(),
-        }));
-        await batch.commit();
-    }
-});
 
 exports.onTrustedContactWritten = onDocumentWritten(
     {

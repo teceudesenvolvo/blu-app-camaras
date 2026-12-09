@@ -32,7 +32,7 @@
     },
     "android": {
       "package": "com.cmaracoiaba.blu",
-      "versionCode": 1,
+      "versionCode": 6,
       "adaptiveIcon": {
         "backgroundColor": "#ECECEC",
         "foregroundImage": "./assets/icon.png",
@@ -66,10 +66,9 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "A localização é usada para preencher endereços e, quando você aciona o Botão do Pânico, enviar sua posição atual ao contato de confiança.",
-          "locationAlwaysAndWhenInUsePermission": "Somente com sua autorização e durante um alerta do Botão do Pânico, a localização será atualizada em segundo plano por até 4 horas e compartilhada com o contato de confiança e a equipe autorizada da Procuradoria da Mulher.",
-          "isIosBackgroundLocationEnabled": true,
-          "isAndroidBackgroundLocationEnabled": true,
-          "isAndroidForegroundServiceEnabled": true
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": false
         }
       ]
     ],
