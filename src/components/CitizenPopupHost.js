@@ -88,9 +88,9 @@ export default function CitizenPopupHost({ navigation }) {
   useEffect(() => {
     let cancelled = false;
     setPopup(null);
-    if (loading || !user || !['Cidadão', null, undefined].includes(role) || isSystemRootEmail(settings, user.email)) return undefined;
+    if (loading || !user || (role != null && role !== 'Cidadão') || isSystemRootEmail(settings, user.email)) return undefined;
     const now = Date.now();
-    const candidates = (settings.popups || []).filter(item => {
+    const candidates = (Array.isArray(settings?.popups) ? settings.popups : []).filter(item => {
       if (item.active === false) return false;
       const start = dateValue(item.startAt);
       const end = item.endAt ? dateValue(item.endAt) : Infinity;

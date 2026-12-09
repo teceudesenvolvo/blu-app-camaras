@@ -32,7 +32,6 @@
     },
     "android": {
       "package": "com.blutecnologias.appcamara",
-      "versionCode": 2,
       "googleServicesFile": "./services/firebase/paraipaba/google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#ECECEC",
@@ -66,8 +65,8 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "A localização é usada para preencher endereços e, durante um alerta de pânico, para compartilhar sua posição com o contato de confiança.",
-          "locationAlwaysAndWhenInUsePermission": "Durante um alerta do botão do pânico, sua localização será compartilhada com seu contato de confiança por até 4 horas, mesmo com o aplicativo em segundo plano.",
+          "locationWhenInUsePermission": "A localização é usada para preencher endereços e, quando você aciona o Botão do Pânico, enviar sua posição atual ao contato de confiança.",
+          "locationAlwaysAndWhenInUsePermission": "Somente com sua autorização e durante um alerta do Botão do Pânico, a localização será atualizada em segundo plano por até 4 horas e compartilhada com o contato de confiança e a equipe autorizada da Procuradoria da Mulher.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true

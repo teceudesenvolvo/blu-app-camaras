@@ -11,6 +11,11 @@ function loadStaticEnv() {
   }
 }
 
+function firebaseEnv(name) {
+  return process.env['REACT_APP_FIREBASE_' + name]
+    || process.env['EXPO_PUBLIC_FIREBASE_' + name];
+}
+
 module.exports = ({ config }) => {
   loadStaticEnv();
   const flavorsDir = path.join(__dirname, 'flavors');
@@ -27,15 +32,17 @@ module.exports = ({ config }) => {
   const tenant = JSON.parse(fs.readFileSync(file, 'utf8'));
   const firebase = {
     ...tenant.firebase,
-    apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY || tenant.firebase?.apiKey,
-    authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN || tenant.firebase?.authDomain,
-    databaseURL: process.env.EXPO_PUBLIC_FIREBASE_DATABASE_URL || tenant.firebase?.databaseURL,
-    projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || tenant.firebase?.projectId,
-    storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET || tenant.firebase?.storageBucket,
-    messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || tenant.firebase?.messagingSenderId,
-    appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID || tenant.firebase?.appId,
-    measurementId: process.env.EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID || tenant.firebase?.measurementId,
+    apiKey: firebaseEnv('API_KEY') || tenant.firebase?.apiKey,
+    authDomain: firebaseEnv('AUTH_DOMAIN') || tenant.firebase?.authDomain,
+    databaseURL: firebaseEnv('DATABASE_URL') || tenant.firebase?.databaseURL,
+    projectId: firebaseEnv('PROJECT_ID') || tenant.firebase?.projectId,
+    storageBucket: firebaseEnv('STORAGE_BUCKET') || tenant.firebase?.storageBucket,
+    messagingSenderId: firebaseEnv('MESSAGING_SENDER_ID') || tenant.firebase?.messagingSenderId,
+    appId: firebaseEnv('APP_ID') || tenant.firebase?.appId,
+    measurementId: firebaseEnv('MEASUREMENT_ID') || tenant.firebase?.measurementId,
   };
+  const functionsRegion = firebaseEnv('FUNCTIONS_REGION') || tenant.functionsRegion;
+  const youtubeRegion = firebaseEnv('YOUTUBE_FUNCTIONS_REGION') || tenant.youtubeRegion;
   for (const value of [tenant.name, tenant.slug, tenant.institutionName, firebase.projectId,
     firebase.apiKey, firebase.appId, firebase.storageBucket,
     tenant.easProjectId, tenant.ios?.bundleIdentifier, tenant.android?.package]) {
@@ -83,9 +90,11 @@ module.exports = ({ config }) => {
     extra: {
       ...tenant,
       firebase,
+      functionsRegion,
+      youtubeRegion,
       bundleIdentifier: tenant.ios.bundleIdentifier,
       eas: { projectId: tenant.easProjectId },
-      videosEndpoint: 'https://' + tenant.youtubeRegion + '-' + firebase.projectId + '.cloudfunctions.net/listarVideosTvCamara',
+      videosEndpoint: 'https://' + youtubeRegion + '-' + firebase.projectId + '.cloudfunctions.net/listarVideosTvCamara',
     },
   };
 };

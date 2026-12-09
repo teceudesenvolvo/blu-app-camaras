@@ -7,9 +7,16 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Platform, View
 import styled, { useTheme } from 'styled-components/native';
 import { firestore } from '../../services/firebaseConfig';
 import { AuthContext } from '../context/AuthContext';
+import { useSystemControl } from '../context/SystemControlContext';
+import { stopPanicLocationTracking } from '../services/panicLocationTask';
 
 const flavorId = chamberConfig.flavorId;
-const ALWAYS_LOCATION_MESSAGE = 'Para enviar sua localização em tempo real ao contato de confiança durante um alerta, o acesso à localização precisa ficar definido como “Sempre”. O compartilhamento dura até 4 horas e pode ser interrompido pelo sistema se essa permissão for desativada.';
+const LOCATION_CONSENT_VERSION = 'panic-location-v1';
+const OFFICIAL_SOURCES = [
+    { label: 'Ligue 180 e orientações oficiais', url: 'https://www.gov.br/mulheres/pt-br/ligue180' },
+    { label: 'Lei Maria da Penha', url: 'https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2006/lei/l11340.htm' },
+    { label: 'Direitos sobre dados pessoais (ANPD)', url: 'https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados-1/direito-dos-titulares' },
+];
 
 
 const Container = styled.View`
@@ -37,8 +44,85 @@ const HeaderTitle = styled.Text`
   margin-right: 30px;
 `;
 
-const Content = styled.View`
-  padding: 20px;
+const Content = styled.ScrollView.attrs({ contentContainerStyle: { padding: 20, paddingBottom: 42 } })`
+  flex: 1;
+`;
+
+const ConsentCard = styled.View`
+  margin: 0 0 18px;
+  padding: 15px;
+  border-radius: 12px;
+  background-color: ${({ theme }) => theme.portal.pageAlt};
+  border-width: 1px;
+  border-color: ${({ theme }) => theme.portal.border};
+`;
+
+const ConsentHeading = styled.Text`
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 900;
+  color: ${({ theme }) => theme.portal.text};
+  margin-bottom: 8px;
+`;
+
+const ConsentBody = styled.Text`
+  font-size: 13px;
+  line-height: 19px;
+  color: ${({ theme }) => theme.portal.muted};
+  margin-bottom: 12px;
+`;
+
+const ConsentToggle = styled.TouchableOpacity`
+  flex-direction: row;
+  align-items: flex-start;
+  margin-top: 2px;
+  margin-bottom: 8px;
+`;
+
+const ConsentBox = styled.View`
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border-width: 2px;
+  border-color: ${({ theme, checked }) => checked ? theme.portal.primary : theme.portal.border};
+  background-color: ${({ theme, checked }) => checked ? theme.portal.primary : 'transparent'};
+  align-items: center;
+  justify-content: center;
+  margin-right: 10px;
+`;
+
+const ConsentLabel = styled.Text`
+  flex: 1;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 800;
+  color: ${({ theme }) => theme.portal.text};
+`;
+
+const InstitutionalText = styled.Text`
+  font-size: 12px;
+  line-height: 18px;
+  color: ${({ theme }) => theme.portal.muted};
+  margin-top: 8px;
+`;
+
+const Sources = styled.View`
+  margin-top: 9px;
+`;
+
+const SourceLink = styled.Text`
+  font-size: 13px;
+  line-height: 21px;
+  color: ${({ theme }) => theme.portal.primary};
+  font-weight: 800;
+`;
+
+const ContentSpacer = styled.View`
+  height: 14px;
+`;
+
+const FormContent = styled.View`
+  padding: 0;
 `;
 
 const Card = styled.View`
@@ -105,8 +189,11 @@ const InviteStatus = styled.Text`
 export default function ContatoConfiancaScreen({ navigation }) {
     const theme = useTheme();
     const { user } = useContext(AuthContext);
+    const { settings } = useSystemControl();
+    const institutionName = settings?.tenant?.name || chamberConfig.institutionName || 'Câmara Municipal';
     const [email, setEmail] = useState('');
     const [telefone, setTelefone] = useState('');
+    const [locationConsent, setLocationConsent] = useState(false);
     const [inviteEmailStatus, setInviteEmailStatus] = useState('');
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -121,6 +208,7 @@ export default function ContatoConfiancaScreen({ navigation }) {
                 setEmail(data.email || '');
                 setTelefone(data.telefone || '');
                 setInviteEmailStatus(data.inviteEmailStatus || '');
+                setLocationConsent(data.locationBackgroundConsent === true);
             }
             setLoading(false);
         });
@@ -141,56 +229,34 @@ export default function ContatoConfiancaScreen({ navigation }) {
 
         setSaving(true);
         try {
-            let foregroundPermission = await Location.getForegroundPermissionsAsync();
-            if (foregroundPermission.status !== 'granted') {
-                foregroundPermission = await Location.requestForegroundPermissionsAsync();
-            }
-            if (foregroundPermission.status !== 'granted') {
-                Alert.alert('Permissão de localização necessária', 'Permita o acesso à localização para configurar o contato de confiança e usar o botão do pânico.');
-                return;
+            let backgroundPermissionGranted = false;
+            if (locationConsent) {
+                let foregroundPermission = await Location.getForegroundPermissionsAsync();
+                if (foregroundPermission.status !== 'granted') {
+                    foregroundPermission = await Location.requestForegroundPermissionsAsync();
+                }
+
+                if (foregroundPermission.status === 'granted') {
+                    let backgroundPermission = await Location.getBackgroundPermissionsAsync();
+                    if (backgroundPermission.status !== 'granted' && backgroundPermission.canAskAgain !== false) {
+                        backgroundPermission = await Location.requestBackgroundPermissionsAsync();
+                    }
+                    backgroundPermissionGranted = backgroundPermission.status === 'granted';
+                }
+            } else {
+                await stopPanicLocationTracking();
             }
 
-            const backgroundPermission = await Location.getBackgroundPermissionsAsync();
-            if (backgroundPermission.status !== 'granted') {
-                setSaving(false);
-                Alert.alert('Ative a localização “Sempre”', ALWAYS_LOCATION_MESSAGE, [
-                    { text: 'Agora não', style: 'cancel' },
-                    {
-                        text: 'Continuar',
-                        onPress: async () => {
-                            setSaving(true);
-                            try {
-                                const permission = await Location.requestBackgroundPermissionsAsync();
-                                if (permission.status !== 'granted') {
-                                    Alert.alert('Permissão não ativada', ALWAYS_LOCATION_MESSAGE, [
-                                        { text: 'Cancelar', style: 'cancel' },
-                                        { text: 'Abrir Ajustes', onPress: () => Linking.openSettings() },
-                                    ]);
-                                    return;
-                                }
-                                await persistContact(normalizedEmail);
-                            } catch (permissionError) {
-                                console.error('Erro ao solicitar localização em segundo plano:', permissionError);
-                                Alert.alert('Não foi possível ativar', 'Abra os Ajustes do aplicativo e permita o acesso à localização “Sempre”.');
-                            } finally {
-                                setSaving(false);
-                            }
-                        },
-                    },
-                ]);
-                return;
-            }
-
-            await persistContact(normalizedEmail);
+            await persistContact(normalizedEmail, { backgroundPermissionGranted });
         } catch (error) {
             console.error(error);
-            Alert.alert('Erro', 'Não foi possível salvar o contato.');
+            Alert.alert('Não foi possível salvar', 'Confira sua conexão e tente novamente.');
         } finally {
             setSaving(false);
         }
     };
 
-    const persistContact = async normalizedEmail => {
+    const persistContact = async (normalizedEmail, { backgroundPermissionGranted }) => {
         try {
             const configRef = doc(firestore, 'procuradoria-mulher-btn-panico', user.uid);
             await setDoc(configRef, {
@@ -198,15 +264,22 @@ export default function ContatoConfiancaScreen({ navigation }) {
                 telefone,
                 flavorId,
                 userId: user.uid,
+                locationBackgroundConsent: locationConsent,
+                locationConsentVersion: locationConsent ? LOCATION_CONSENT_VERSION : null,
+                locationConsentAt: locationConsent ? serverTimestamp() : null,
+                locationPermissionGranted: backgroundPermissionGranted,
                 inviteEmailStatus: 'pending',
                 inviteEmailError: null,
                 inviteRequestedAt: serverTimestamp(),
                 updatedAt: serverTimestamp()
             });
-            Alert.alert('Contato salvo', `Enviaremos para ${normalizedEmail} um convite com os links para baixar o aplicativo.`);
+            const trackingMessage = backgroundPermissionGranted
+                ? ' O compartilhamento contínuo está autorizado e será iniciado somente quando você acionar o Botão do Pânico.'
+                : ' O Botão do Pânico continuará enviando a localização atual; as atualizações em segundo plano não estão autorizadas.';
+            Alert.alert('Contato salvo', `Enviaremos para ${normalizedEmail} um convite com os links para baixar o aplicativo.${trackingMessage}`);
         } catch (error) {
             console.error(error);
-            Alert.alert('Erro', 'Não foi possível salvar o contato.');
+            throw error;
         }
     };
 
@@ -231,12 +304,42 @@ export default function ContatoConfiancaScreen({ navigation }) {
                     <HeaderTitle>Contato de Confiança</HeaderTitle>
                 </Header>
 
-                <Content>
+                <Content keyboardShouldPersistTaps="handled">
+                    <FormContent>
                     <Card>
                         <InfoText>
-                            Informe telefone e e-mail da pessoa de confiança. Ela receberá um convite com os links do aplicativo. Para compartilhar a localização durante um alerta, permita o acesso “Sempre”.
+                            Informe telefone e e-mail da pessoa de confiança. Ela receberá um convite com os links para baixar o aplicativo.
                         </InfoText>
-                        <InviteStatus>{ALWAYS_LOCATION_MESSAGE}</InviteStatus>
+
+                        <ConsentCard>
+                            <ConsentHeading>Compartilhamento de localização</ConsentHeading>
+                            <ConsentBody>
+                                Ao acionar o Botão do Pânico, sua posição será compartilhada com o contato de confiança e a equipe autorizada da Procuradoria da Mulher. Se você autorizar abaixo e permitir o acesso “Sempre” no Android, o app também poderá atualizar a localização em segundo plano por até 4 horas.
+                            </ConsentBody>
+                            <ConsentToggle
+                                onPress={() => setLocationConsent(value => !value)}
+                                accessibilityRole="checkbox"
+                                accessibilityState={{ checked: locationConsent }}
+                            >
+                                <ConsentBox checked={locationConsent}>
+                                    {locationConsent ? <Ionicons name="checkmark" size={16} color="#fff" /> : null}
+                                </ConsentBox>
+                                <ConsentLabel>Autorizo as atualizações da minha localização durante um alerta de pânico.</ConsentLabel>
+                            </ConsentToggle>
+                            <ConsentBody>
+                                Sem esta autorização, o botão ainda poderá enviar a posição atual quando acionado, mas não haverá atualizações contínuas em segundo plano. A permissão só será usada durante um alerta ativo.
+                            </ConsentBody>
+                            <InstitutionalText>
+                                Recurso institucional da Procuradoria da Mulher vinculada à {institutionName}. O app não substitui atendimento de emergência. Em risco imediato, ligue 190; o Ligue 180 oferece orientação e atendimento especializado.
+                            </InstitutionalText>
+                            <Sources>
+                                {OFFICIAL_SOURCES.map(source => (
+                                    <SourceLink key={source.url} onPress={() => Linking.openURL(source.url)} accessibilityRole="link">
+                                        {source.label}
+                                    </SourceLink>
+                                ))}
+                            </Sources>
+                        </ConsentCard>
 
                         <Label>E-mail do Contato</Label>
                         <Input
@@ -268,6 +371,8 @@ export default function ContatoConfiancaScreen({ navigation }) {
                             )}
                         </SaveButton>
                     </Card>
+                    <ContentSpacer />
+                    </FormContent>
                 </Content>
             </Container>
         </KeyboardAvoidingView>

@@ -163,7 +163,7 @@ export default function AdminPopupsScreen({ navigation }) {
       <Inner>
         <Intro>Os pop-ups compartilham a configuração do Controle do Sistema. Alterações salvas aqui também serão publicadas no portal.</Intro>
         <PrimaryButton onPress={addPopup} accessibilityRole="button"><MaterialCommunityIcons name="plus" size={20} color="#fff" /><PrimaryButtonText>Criar pop-up</PrimaryButtonText></PrimaryButton>
-        {!popups.length ? <Empty><MaterialCommunityIcons name="message-badge-outline" size={30} color={settings.design?.primaryColor || '#025AA1'} /><EmptyText>Nenhum pop-up configurado.</EmptyText></Empty> : null}
+        {!popups.length ? <Empty><MaterialCommunityIcons name="message-text-outline" size={30} color={settings.design?.primaryColor || '#025AA1'} /><EmptyText>Nenhum pop-up configurado.</EmptyText></Empty> : null}
         {popups.map((item, index) => {
           const expanded = expandedId === item.id;
           const targetName = TARGETS.find(([id]) => id === (item.targetModuleId || 'all'))?.[1] || 'Todas as páginas';

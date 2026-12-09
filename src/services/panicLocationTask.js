@@ -89,4 +89,12 @@ export async function stopPanicLocationTracking(alertId) {
     await Location.stopLocationUpdatesAsync(PANIC_LOCATION_TASK);
   }
   await AsyncStorage.removeItem(SESSION_KEY);
+  try {
+    await updateDoc(doc(firestore, 'panic-alerts', session.alertId), {
+      trackingStatus: 'consent_revoked',
+      trackingEndedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    console.warn('Não foi possível atualizar o status do rastreamento encerrado:', error.message);
+  }
 }

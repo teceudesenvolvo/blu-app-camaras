@@ -38,7 +38,6 @@
   },
   "android": {
     "package": "com.blutecnologias.appcamara",
-    "versionCode": 2,
     "googleServicesFile": "./services/firebase/paraipaba/google-services.json",
     "adaptiveIcon": {
       "backgroundColor": "#ECECEC",
