@@ -10,6 +10,7 @@ import { uploadFileToStorage } from '../../services/storageService';
 import { ModuleButton, ModuleError, ModuleField, ModulePage, ModuleRow, ModuleText } from '../components/CitizenModuleUi';
 import { AuthContext } from '../context/AuthContext';
 import { appointmentQrUrl } from '../utils/appointmentQr';
+import { APPOINTMENT_DATE_LIMIT_MESSAGE, getAppointmentDateLimitMessage, getAppointmentDateMax } from '../utils/appointmentDateLimit';
 import { fetchAddressByCep, formatCep } from '../utils/brasilForms';
 
 const emptyForm = { assunto: '', descricao: '', endereco: '', categoria: 'Outra demanda' };
@@ -78,6 +79,7 @@ export default function GabineteVereadorScreen({ navigation }) {
   };
   const sendRequest = async isMeeting => {
     if (busy) return;
+    if (isMeeting && getAppointmentDateLimitMessage(appointmentDate)) { setError(APPOINTMENT_DATE_LIMIT_MESSAGE); return; }
     if (!memberId || !form.assunto.trim() || form.descricao.trim().length < 15 || (!isMeeting && !form.endereco.trim()) || (isMeeting && (!registered || !visitSchedulingEnabled || !appointmentTime || !availableTimes.includes(appointmentTime)))) {
       setError(isMeeting && !registered ? 'Cadastre-se como visitante deste gabinete antes de solicitar uma reunião.' : isMeeting && !visitSchedulingEnabled ? 'Este gabinete não permite agendamento de visitas.' : isMeeting ? 'Escolha uma data e um horário disponível.' : 'Selecione o vereador e preencha assunto, descrição e endereço da demanda.'); return;
     }
@@ -235,7 +237,7 @@ export default function GabineteVereadorScreen({ navigation }) {
     {mode === 'meeting' ? <>
       <ModuleText muted style={{ marginTop: 12 }}>Escolha uma data e um horário liberados pelo gabinete.</ModuleText>
       <ModuleButton secondary onPress={() => setShowDatePicker(true)}>{appointmentDateValue.split('-').reverse().join('/')}</ModuleButton>
-      {showDatePicker ? <DateTimePicker value={appointmentDate} minimumDate={new Date()} mode="date" display={Platform.OS === 'ios' ? 'inline' : 'default'} themeVariant={theme.mode === 'dark' ? 'dark' : 'light'} onChange={(_, value) => { if (Platform.OS !== 'ios') setShowDatePicker(false); if (value) { setAppointmentDate(value); setAppointmentTime(''); } }} /> : null}
+      {showDatePicker ? <DateTimePicker value={appointmentDate} minimumDate={new Date()} maximumDate={getAppointmentDateMax()} mode="date" display={Platform.OS === 'ios' ? 'inline' : 'default'} themeVariant={theme.mode === 'dark' ? 'dark' : 'light'} onChange={(_, value) => { if (Platform.OS !== 'ios') setShowDatePicker(false); if (value) { const limitMessage = getAppointmentDateLimitMessage(value); if (limitMessage) { setError(APPOINTMENT_DATE_LIMIT_MESSAGE); return; } setError(''); setAppointmentDate(value); setAppointmentTime(''); } }} /> : null}
       {!availableTimes.length ? <ModuleText muted style={{ marginTop: 10 }}>Nenhum horário disponível nesta data.</ModuleText> : availableTimes.map(slot => <ModuleButton key={slot} secondary={slot !== appointmentTime} onPress={() => setAppointmentTime(slot)}>{slot}</ModuleButton>)}
       <ModuleField label="Assunto da reunião" value={form.assunto} onChangeText={value => setForm(previous => ({ ...previous, assunto: value }))} />
       <ModuleField label="Motivo" value={form.descricao} onChangeText={value => setForm(previous => ({ ...previous, descricao: value }))} multiline />

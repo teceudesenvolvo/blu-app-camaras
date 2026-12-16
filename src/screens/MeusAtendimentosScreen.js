@@ -9,6 +9,7 @@ import styled, { useTheme } from 'styled-components/native';
 import { firestore } from '../../services/firebaseConfig';
 import { AuthContext } from '../context/AuthContext';
 import { appointmentQrUrl } from '../utils/appointmentQr';
+import { APPOINTMENT_DATE_LIMIT_MESSAGE, getAppointmentDateLimitMessage, getAppointmentDateMax } from '../utils/appointmentDateLimit';
 
 const flavorId = chamberConfig.flavorId;
 
@@ -324,6 +325,11 @@ const AgendamentoInlineForm = ({ solicitacaoId }) => {
     const onDateChange = (event, selectedDate) => {
         setShowDatePicker(false);
         if (selectedDate) {
+            if (getAppointmentDateLimitMessage(selectedDate)) {
+                Alert.alert('Data fora do prazo', APPOINTMENT_DATE_LIMIT_MESSAGE);
+                setAppointmentTime('');
+                return;
+            }
             if (isBeforeToday(selectedDate)) {
                 Alert.alert('Data inválida', 'Não é possível agendar para uma data anterior a hoje.');
                 setAppointmentTime('');
@@ -335,6 +341,10 @@ const AgendamentoInlineForm = ({ solicitacaoId }) => {
 
     const handleSchedule = async () => {
         if (!appointmentTime) return;
+        if (getAppointmentDateLimitMessage(appointmentDate)) {
+            Alert.alert('Data fora do prazo', APPOINTMENT_DATE_LIMIT_MESSAGE);
+            return;
+        }
         if (isBeforeToday(appointmentDate)) {
             Alert.alert('Data inválida', 'Não é possível agendar para uma data anterior a hoje.');
             setAppointmentTime('');
@@ -406,6 +416,7 @@ const AgendamentoInlineForm = ({ solicitacaoId }) => {
                     display="default"
                     onChange={onDateChange}
                     minimumDate={new Date()}
+                    maximumDate={getAppointmentDateMax()}
                 />
             )}
 

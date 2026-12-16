@@ -7,6 +7,7 @@ import { useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Modal, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import styled, { useTheme } from 'styled-components/native';
 import { firestore } from '../../services/firebaseConfig';
+import { APPOINTMENT_DATE_LIMIT_MESSAGE, getAppointmentDateLimitMessage, getAppointmentDateMax } from '../utils/appointmentDateLimit';
 import { uploadFileToStorage } from '../../services/storageService';
 import { AuthContext } from '../context/AuthContext';
 
@@ -479,6 +480,12 @@ export default function BalcaoSolicitacaoScreen({ navigation, route }) {
   const onDateChange = (event, selectedDate) => {
     setShowDatePicker(Platform.OS === 'ios');
     if (selectedDate) {
+      if (getAppointmentDateLimitMessage(selectedDate)) {
+        setAvailableSlots([]);
+        setSelectedSlot(null);
+        Alert.alert('Data fora do prazo', APPOINTMENT_DATE_LIMIT_MESSAGE);
+        return;
+      }
       if (isBeforeToday(selectedDate)) {
         setAvailableSlots([]);
         setSelectedSlot(null);
@@ -904,6 +911,7 @@ export default function BalcaoSolicitacaoScreen({ navigation, route }) {
                   display="default"
                   onChange={onDateChange}
                   minimumDate={new Date()}
+                  maximumDate={getAppointmentDateMax()}
                 />
               )}
               <Input
@@ -1041,6 +1049,11 @@ export default function BalcaoSolicitacaoScreen({ navigation, route }) {
 
     if (serviceName === 'Agendamentos') {
       const dateObj = new Date(formData.dataAgendamento.split('/').reverse().join('-'));
+      const dateLimitMessage = getAppointmentDateLimitMessage(dateObj);
+      if (dateLimitMessage) {
+        Alert.alert('Data fora do prazo', dateLimitMessage);
+        return;
+      }
       if (isBeforeToday(dateObj)) {
         Alert.alert('Data inválida', 'Não é possível agendar para uma data anterior a hoje.');
         setAvailableSlots([]);

@@ -19,6 +19,7 @@ import { firestore } from '../../services/firebaseConfig';
 import { uploadFileToStorage } from '../../services/storageService';
 import { AuthContext } from '../context/AuthContext';
 import { appointmentQrUrl } from '../utils/appointmentQr';
+import { APPOINTMENT_DATE_LIMIT_MESSAGE, getAppointmentDateLimitMessage, getAppointmentDateMax } from '../utils/appointmentDateLimit';
 
 const flavorId = chamberConfig.flavorId;
 
@@ -463,6 +464,12 @@ export default function BalcaoDetalheScreen({ route, navigation }) {
     const onDateChange = (event, selectedDate) => {
         setShowDatePicker(Platform.OS === 'ios');
         if (selectedDate) {
+            if (getAppointmentDateLimitMessage(selectedDate)) {
+                Alert.alert('Data fora do prazo', APPOINTMENT_DATE_LIMIT_MESSAGE);
+                setAppointmentTime('');
+                setAvailableTimes([]);
+                return;
+            }
             if (isBeforeToday(selectedDate)) {
                 Alert.alert("Data inválida", "Não é possível agendar para uma data anterior a hoje.");
                 setAppointmentTime('');
@@ -480,6 +487,10 @@ export default function BalcaoDetalheScreen({ route, navigation }) {
             return;
         }
 
+        if (getAppointmentDateLimitMessage(appointmentDate)) {
+            Alert.alert('Data fora do prazo', APPOINTMENT_DATE_LIMIT_MESSAGE);
+            return;
+        }
         if (isBeforeToday(appointmentDate)) {
             Alert.alert("Data inválida", "Não é possível agendar para uma data anterior a hoje.");
             setAppointmentTime('');
@@ -717,6 +728,7 @@ export default function BalcaoDetalheScreen({ route, navigation }) {
                                         display={Platform.OS === 'ios' ? 'spinner' : 'default'}
                                         onChange={onDateChange}
                                         minimumDate={new Date()}
+                                        maximumDate={getAppointmentDateMax()}
                                     />
                                 )}
 

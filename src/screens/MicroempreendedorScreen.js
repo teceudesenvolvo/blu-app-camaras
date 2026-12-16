@@ -8,6 +8,7 @@ import { firestore } from '../../services/firebaseConfig';
 import { PortalBackground, PortalScreenHeader } from '../components/PortalScaffold';
 import { AuthContext } from '../context/AuthContext';
 import { appointmentQrUrl } from '../utils/appointmentQr';
+import { APPOINTMENT_DATE_LIMIT_MESSAGE, getAppointmentDateLimitMessage, getAppointmentDateMax } from '../utils/appointmentDateLimit';
 
 const TYPES = [
   'Orientação para abertura de um novo negócio (MEI)',
@@ -149,6 +150,8 @@ export default function MicroempreendedorScreen({ navigation }) {
   };
 
   const schedule = async () => {
+    const dateLimitMessage = getAppointmentDateLimitMessage(date);
+    if (dateLimitMessage) { setError(dateLimitMessage); return; }
     if (!selected || !time || busy || dateString < dateKey(new Date()) || !slots.includes(time)) {
       setError('Escolha uma data e um horário disponíveis.');
       return;
@@ -232,7 +235,7 @@ export default function MicroempreendedorScreen({ navigation }) {
           {selected.status === 'Agendamento Liberado' ? <View style={{ marginTop: 22 }}>
             <Text style={headingStyle}>Agendamento</Text>
             {button(`Data: ${date.toLocaleDateString('pt-BR')}`, () => setShowDatePicker(true))}
-            {showDatePicker ? <DateTimePicker value={date} minimumDate={new Date()} mode="date" display={Platform.OS === 'ios' ? 'inline' : 'default'} onChange={(_, value) => { if (Platform.OS !== 'ios') setShowDatePicker(false); if (value) { setDate(value); setTime(''); } }} /> : null}
+            {showDatePicker ? <DateTimePicker value={date} minimumDate={new Date()} maximumDate={getAppointmentDateMax()} mode="date" display={Platform.OS === 'ios' ? 'inline' : 'default'} onChange={(_, value) => { if (Platform.OS !== 'ios') setShowDatePicker(false); if (value) { const limitMessage = getAppointmentDateLimitMessage(value); if (limitMessage) { setError(APPOINTMENT_DATE_LIMIT_MESSAGE); return; } setError(''); setDate(value); setTime(''); } }} /> : null}
             {blocked ? <Text style={{ ...mutedStyle, marginTop: 12 }}>Esta data está bloqueada.</Text> : null}
             {!availability ? <ActivityIndicator style={{ marginTop: 12 }} color={colors.primary} /> : !slots.length && !blocked ? <Text style={{ ...mutedStyle, marginTop: 12 }}>Sem horários disponíveis nesta data.</Text> : null}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>{slots.map(slot => <TouchableOpacity key={slot} onPress={() => setTime(slot)} accessibilityRole="radio" accessibilityState={{ checked: time === slot }} style={{ padding: 12, borderWidth: 1, borderColor: time === slot ? colors.primary : colors.border, backgroundColor: colors.card, borderRadius: 8 }}><Text style={{ color: colors.text, fontWeight: '700' }}>{slot}</Text></TouchableOpacity>)}</View>

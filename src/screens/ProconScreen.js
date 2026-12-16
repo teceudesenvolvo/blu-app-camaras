@@ -7,6 +7,7 @@ import { firestore } from '../../services/firebaseConfig';
 import { ModuleButton, ModuleError, ModuleField, ModulePage, ModuleRow, ModuleText } from '../components/CitizenModuleUi';
 import { AuthContext } from '../context/AuthContext';
 import { appointmentQrUrl } from '../utils/appointmentQr';
+import { APPOINTMENT_DATE_LIMIT_MESSAGE, getAppointmentDateLimitMessage, getAppointmentDateMax } from '../utils/appointmentDateLimit';
 
 const isoDate = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 const brDate = value => { const [year, month, day] = String(value || '').split('-'); return `${day}/${month}/${year}`; };
@@ -86,6 +87,8 @@ export default function ProconScreen({ navigation }) {
   const submitAppointment = async () => {
     if (busy) return;
     if (!canSchedule) { setError('O agendamento será liberado após a análise da sua reclamação pelo PROCON.'); return; }
+    const dateLimitMessage = getAppointmentDateLimitMessage(date);
+    if (dateLimitMessage) { setError(dateLimitMessage); return; }
     if (dateValue < isoDate(new Date()) || !time || !freeTimes.includes(time) || !subject.trim()) { setError('Escolha uma data futura, um horário disponível e informe o assunto.'); return; }
     setBusy(true); setError('');
     try {
@@ -141,7 +144,7 @@ export default function ProconScreen({ navigation }) {
     {mode === 'schedule' ? <>
       <ModuleText heading>Data e horário</ModuleText>
       <ModuleButton secondary onPress={() => setShowPicker(true)}>{brDate(dateValue)}</ModuleButton>
-      {showPicker ? <DateTimePicker value={date} minimumDate={new Date()} mode="date" display={Platform.OS === 'ios' ? 'inline' : 'default'} themeVariant={theme.mode === 'dark' ? 'dark' : 'light'} textColor={theme.portal.text} onChange={(_, value) => { if (Platform.OS !== 'ios') setShowPicker(false); if (value) { setDate(value); setTime(''); } }} /> : null}
+      {showPicker ? <DateTimePicker value={date} minimumDate={new Date()} maximumDate={getAppointmentDateMax()} mode="date" display={Platform.OS === 'ios' ? 'inline' : 'default'} themeVariant={theme.mode === 'dark' ? 'dark' : 'light'} textColor={theme.portal.text} onChange={(_, value) => { if (Platform.OS !== 'ios') setShowPicker(false); if (value) { const limitMessage = getAppointmentDateLimitMessage(value); if (limitMessage) { setError(APPOINTMENT_DATE_LIMIT_MESSAGE); return; } setError(''); setDate(value); setTime(''); } }} /> : null}
       {!freeTimes.length ? <ModuleText muted style={{ marginTop: 14 }}>Não há horários disponíveis nessa data.</ModuleText> : freeTimes.map(slot => <ModuleButton key={slot} secondary={slot !== time} onPress={() => setTime(slot)}>{slot}</ModuleButton>)}
       <ModuleField label="Assunto" value={subject} onChangeText={setSubject} />
       <ModuleButton disabled={busy || !time || !freeTimes.includes(time)} onPress={submitAppointment}>{busy ? 'Confirmando...' : 'Confirmar agendamento'}</ModuleButton>
