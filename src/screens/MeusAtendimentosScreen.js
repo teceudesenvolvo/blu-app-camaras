@@ -95,7 +95,7 @@ const FilterButton = styled.TouchableOpacity`
   min-height: 42px;
   border-radius: 14px;
   overflow: hidden;
-  background-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.card};
+  background-color: ${({ active, theme }) => active ? theme.portal.button : theme.portal.card};
   border-width: 1px;
   border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};
 `;
@@ -198,7 +198,7 @@ const SlotContainer = styled.View`
 const SlotButton = styled.TouchableOpacity`
   padding: 8px 12px;
   border-radius: 20px;
-  background-color: ${({ selected, theme }) => selected ? theme.portal.primary : theme.portal.pageAlt};
+  background-color: ${({ selected, theme }) => selected ? theme.portal.button : theme.portal.pageAlt};
   margin-right: 8px;
   margin-bottom: 8px;
   border-width: 1px;
@@ -212,7 +212,7 @@ const SlotText = styled.Text`
 `;
 
 const SubmitBtn = styled.TouchableOpacity`
-  background-color: ${({ theme }) => theme.portal.primary};
+  background-color: ${({ theme }) => theme.portal.button};
   padding: 10px;
   border-radius: 8px;
   align-items: center;

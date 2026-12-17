@@ -31,9 +31,9 @@ const EditorToolbar = styled.View`flex-direction: row; gap: 8px; margin-top: 14p
 const EditorButton = styled.TouchableOpacity`padding: 8px 12px; border-radius: 8px; background-color: ${({ theme }) => theme.portal.pageAlt}; border-width: 1px; border-color: ${({ theme }) => theme.portal.border};`;
 const EditorButtonText = styled.Text`color: ${({ theme }) => theme.portal.text}; font-weight: 800;`;
 const Preview = styled.Image`width: 96px; height: 96px; border-radius: 14px; margin-top: 12px;`;
-const Button = styled.TouchableOpacity`margin-top: 18px; padding: 13px; border-radius: 10px; align-items: center; background-color: ${({ theme }) => theme.portal.primary};`;
+const Button = styled.TouchableOpacity`margin-top: 18px; padding: 13px; border-radius: 10px; align-items: center; background-color: ${({ theme }) => theme.portal.button};`;
 const DangerButton = styled(Button)`background-color: ${({ theme }) => theme.portal.danger};`;
-const ButtonText = styled.Text`color: #fff; font-weight: 900;`;
+const ButtonText = styled.Text`color: ${({ theme }) => theme.portal.buttonText}; font-weight: 900;`;
 
 const emptyForm = { name: '', cargo: 'Vereador', partido: '', dataNascimento: '', biografia: '', avatarUrl: '', permiteAgendamentoVisita: true };
 const decodeBiography = value => String(value || '')

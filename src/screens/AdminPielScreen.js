@@ -17,10 +17,10 @@ const Empty = styled.Text`color: ${({ theme }) => theme.portal.muted}; text-alig
 const FormCard = styled(PortalCard)`margin: 18px;`;
 const Input = styled(TextInput)`min-height: 46px; margin-top: 10px; padding: 0 12px; border-radius: 10px; border-width: 1px; border-color: ${({ theme }) => theme.portal.border}; color: ${({ theme }) => theme.portal.text}; background-color: ${({ theme }) => theme.portal.pageAlt};`;
 const TextArea = styled(Input)`height: 150px; padding-top: 12px; text-align-vertical: top;`;
-const Button = styled.TouchableOpacity`margin: 18px; padding: 13px; border-radius: 10px; align-items: center; background-color: ${({ theme }) => theme.portal.primary};`;
+const Button = styled.TouchableOpacity`margin: 18px; padding: 13px; border-radius: 10px; align-items: center; background-color: ${({ theme }) => theme.portal.button};`;
 const FormButton = styled(Button)`margin: 12px 0 0;`;
 const DangerButton = styled(FormButton)`background-color: ${({ theme }) => theme.portal.danger};`;
-const ButtonText = styled.Text`color: #fff; font-weight: 900;`;
+const ButtonText = styled.Text`color: ${({ theme }) => theme.portal.buttonText}; font-weight: 900;`;
 const SectionLabel = styled.Text`color: ${({ theme }) => theme.portal.text}; font-size: 13px; font-weight: 800; margin-top: 14px;`;
 
 const emptyForm = { title: '', content: '' };

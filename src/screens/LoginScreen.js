@@ -23,7 +23,7 @@ const Screen = styled.View`
 
 const Hero = styled.View`
   min-height: 205px;
-  background-color: ${({ theme }) => theme.portal.primary};
+  background-color: ${({ theme }) => theme.portal.button};
   align-items: center;
   justify-content: flex-end;
   padding: 34px 24px 28px;
@@ -118,7 +118,7 @@ const PrimaryButton = styled.TouchableOpacity`
 `;
 
 const PrimaryGradient = styled(LinearGradient).attrs(({ theme }) => ({
-  colors: theme.gradients.primary,
+  colors: theme.gradients.button,
   start: { x: 0, y: 0 },
   end: { x: 1, y: 1 },
 }))`
@@ -129,7 +129,7 @@ const PrimaryGradient = styled(LinearGradient).attrs(({ theme }) => ({
 `;
 
 const PrimaryButtonText = styled.Text`
-  color: #ffffff;
+  color: ${({ theme }) => theme.portal.buttonText};
   font-size: 16px;
   font-weight: 900;
 `;

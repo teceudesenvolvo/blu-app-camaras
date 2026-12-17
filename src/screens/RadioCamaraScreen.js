@@ -17,9 +17,9 @@ const Tab = styled.TouchableOpacity`
   flex: 1; min-height: 44px; flex-direction: row; align-items: center; justify-content: center; gap: 7px;
   border-radius: 10px; border-width: 1px;
   border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};
-  background-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.card};
+  background-color: ${({ active, theme }) => active ? theme.portal.button : theme.portal.card};
 `;
-const TabText = styled.Text`font-size: 14px; font-weight: 800; color: ${({ active, theme }) => active ? '#fff' : theme.portal.text};`;
+const TabText = styled.Text`font-size: 14px; font-weight: 800; color: ${({ active, theme }) => active ? theme.portal.buttonText : theme.portal.text};`;
 const PlayerCard = styled(PortalCard)`padding: 20px; margin-bottom: 16px;`;
 const Eyebrow = styled.Text`font-size: 11px; font-weight: 900; letter-spacing: 1px; color: ${({ theme }) => theme.portal.primary};`;
 const Station = styled.Text`margin-top: 7px; font-size: 23px; line-height: 29px; font-weight: 900; color: ${({ theme }) => theme.portal.text};`;
@@ -32,7 +32,7 @@ const LiveBadge = styled.View`
 const LiveText = styled.Text`font-size: 11px; font-weight: 900; color: ${({ live }) => live ? '#b91c1c' : '#475569'};`;
 const PlayButton = styled.TouchableOpacity`
   min-height: 54px; flex-direction: row; align-items: center; justify-content: center; gap: 9px;
-  margin-top: 18px; border-radius: 12px; background-color: ${({ theme }) => theme.portal.primary};
+  margin-top: 18px; border-radius: 12px; background-color: ${({ theme }) => theme.portal.button};
 `;
 const PlayText = styled.Text`font-size: 16px; font-weight: 900; color: #fff;`;
 const SectionHeading = styled.Text`margin: 4px 0 12px; font-size: 19px; font-weight: 900; color: ${({ theme }) => theme.portal.text};`;

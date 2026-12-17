@@ -2,8 +2,8 @@ import chamberConfig from '../config';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { collection, doc, onSnapshot, query, where } from 'firebase/firestore';
-import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, Easing } from 'react-native';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Animated, Easing, PanResponder, View } from 'react-native';
 import styled from 'styled-components/native';
 import { firestore } from '../../services/firebaseConfig';
 import {
@@ -36,10 +36,7 @@ const ProfileCard = styled(PortalCard)`
 `;
 
 const FlipButton = styled.TouchableOpacity`
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 3;
+  flex-shrink: 0;
   width: 38px;
   height: 38px;
   border-radius: 19px;
@@ -60,7 +57,7 @@ const IdentityGradient = styled(LinearGradient).attrs(({ theme }) => ({
 }))`
   padding: 20px 20px 14px;
 `;
-const IdentityTop = styled.View`flex-direction: row; align-items: center; justify-content: space-between; padding-right: 48px;`;
+const IdentityTop = styled.View`flex-direction: row; align-items: center; justify-content: space-between;`;
 const IdentityBody = styled.View`flex-direction: row; align-items: flex-end; justify-content: space-between; margin-top: 24px;`;
 const IdentityDetails = styled.View`flex: 1; padding-right: 10px;`;
 const IdentityLabel = styled.Text`color: rgba(255,255,255,0.66); font-size: 10px; font-weight: 800; letter-spacing: 1px; margin-top: 12px;`;
@@ -138,7 +135,16 @@ const RoleText = styled.Text`
 `;
 
 const LevelPanel = styled.View`
+  flex: 1;
   width: 100%;
+  margin-right: 10px;
+`;
+
+const BackHeader = styled.View`
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
 `;
 
 const LevelSummary = styled.View`
@@ -209,13 +215,6 @@ const BackGradient = styled(LinearGradient).attrs(({ theme }) => ({
   min-height: 100%;
   padding: 20px;
   border-radius: 16px;
-`;
-
-const BackTitle = styled.Text`
-  margin-bottom: 14px;
-  color: #ffffff;
-  font-size: 16px;
-  font-weight: 900;
 `;
 
 const BackGrid = styled.View`
@@ -517,6 +516,7 @@ export default function PerfilScreen({ navigation }) {
   const [userData, setUserData] = useState(null);
   const [form, setForm] = useState({});
   const [requests, setRequests] = useState([]);
+  const [beneficiaryCount, setBeneficiaryCount] = useState(0);
   const [showBack, setShowBack] = useState(false);
   const flipValue = useRef(new Animated.Value(0)).current;
   const profileCompletion = getProfileCompletion({
@@ -542,6 +542,28 @@ export default function PerfilScreen({ navigation }) {
     });
 
     return () => unsubscribe();
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) {
+      setBeneficiaryCount(0);
+      return undefined;
+    }
+
+    const beneficiariesQuery = query(
+      collection(firestore, 'balcao'),
+      where('userId', '==', user.uid),
+    );
+    return onSnapshot(beneficiariesQuery, snapshot => {
+      const count = snapshot.docs.filter(docSnap => {
+        const item = docSnap.data();
+        return item.type === 'beneficiario' && (item.flavorId === flavorId || !item.flavorId);
+      }).length;
+      setBeneficiaryCount(count);
+    }, error => {
+      console.error('Erro ao contar beneficiários:', error);
+      setBeneficiaryCount(0);
+    });
   }, [user]);
 
   useEffect(() => {
@@ -594,14 +616,12 @@ export default function PerfilScreen({ navigation }) {
   }, [user]);
 
   const stats = useMemo(() => {
-    const total = requests.length;
     const byKey = requests.reduce((acc, item) => {
       acc[item.originCollection] = (acc[item.originCollection] || 0) + 1;
       return acc;
     }, {});
 
     return {
-      total,
       balcao: byKey['balcao-cidadao'] || 0,
       ouvidoria: byKey.ouvidoria || 0,
       procuradoria: byKey['procuradoria-mulher'] || 0,
@@ -615,7 +635,7 @@ export default function PerfilScreen({ navigation }) {
     ]);
   };
 
-  const flipProfileCard = () => {
+  const flipProfileCard = useCallback(() => {
     const nextShowBack = !showBack;
     setShowBack(nextShowBack);
     Animated.timing(flipValue, {
@@ -624,7 +644,15 @@ export default function PerfilScreen({ navigation }) {
       easing: Easing.inOut(Easing.cubic),
       useNativeDriver: true,
     }).start();
-  };
+  }, [flipValue, showBack]);
+
+  const flipPanResponder = useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponder: (_, gesture) =>
+      Math.abs(gesture.dx) > 12 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.2,
+    onPanResponderRelease: (_, gesture) => {
+      if (Math.abs(gesture.dx) >= 48) flipProfileCard();
+    },
+  }), [flipProfileCard]);
 
   const openRequest = (item) => {
     let destination = 'BalcaoDetalhe';
@@ -641,15 +669,7 @@ export default function PerfilScreen({ navigation }) {
   return (
     <Container>
       <Content contentContainerStyle={{ paddingBottom: 140 }}>
-        <ProfileCard>
-          <FlipButton
-            onPress={flipProfileCard}
-            activeOpacity={0.78}
-            accessibilityRole="button"
-            accessibilityLabel={showBack ? 'Voltar ao cartão principal' : 'Ver mais dados pessoais'}
-          >
-            <Ionicons name="return-up-back-outline" size={21} color="#ffffff" />
-          </FlipButton>
+        <ProfileCard {...flipPanResponder.panHandlers}>
           <FlipFace style={{ opacity: frontOpacity, transform: [{ perspective: 1000 }, { rotateY: frontRotation }] }}>
             <IdentityGradient>
               <IdentityTop>
@@ -665,6 +685,14 @@ export default function PerfilScreen({ navigation }) {
                     <CompletionFill completion={profileCompletion} color={profileLevel.color} />
                   </CompletionTrack>
                 </LevelPanel>
+                <FlipButton
+                  onPress={flipProfileCard}
+                  activeOpacity={0.78}
+                  accessibilityRole="button"
+                  accessibilityLabel="Ver mais dados pessoais"
+                >
+                  <Ionicons name="return-up-back-outline" size={21} color="#ffffff" />
+                </FlipButton>
               </IdentityTop>
               <IdentityBody>
                 <IdentityDetails>
@@ -697,15 +725,25 @@ export default function PerfilScreen({ navigation }) {
                   <StatLabel>Mulher</StatLabel>
                 </StatBox>
                 <StatBox>
-                  <StatNumber>{stats.total}</StatNumber>
-                  <StatLabel>Total</StatLabel>
+                  <StatNumber>{beneficiaryCount}</StatNumber>
+                  <StatLabel>Beneficiários</StatLabel>
                 </StatBox>
               </StatsRow>
             </IdentityGradient>
           </FlipFace>
           <BackFace style={{ opacity: backOpacity, transform: [{ perspective: 1000 }, { rotateY: backRotation }] }}>
             <BackGradient>
-              <BackTitle>Mais dados pessoais</BackTitle>
+              <BackHeader>
+                <View />
+                <FlipButton
+                  onPress={flipProfileCard}
+                  activeOpacity={0.78}
+                  accessibilityRole="button"
+                  accessibilityLabel="Voltar ao cartão principal"
+                >
+                  <Ionicons name="return-up-back-outline" size={21} color="#ffffff" />
+                </FlipButton>
+              </BackHeader>
               <BackGrid>
                 <BackField>
                   <BackLabel>Telefone</BackLabel>
@@ -778,6 +816,19 @@ export default function PerfilScreen({ navigation }) {
                 </ProfileActionTextGroup>
                 <Ionicons name="chevron-forward" size={20} color={portalTheme.muted} />
               </ProfileAction>
+
+              {userData?.tipo === 'Vereador' ? (
+                <ProfileAction activeOpacity={0.78} onPress={() => navigation.navigate('VereadorNoticias')}>
+                  <ProfileActionIcon bg="rgba(245, 158, 11, 0.12)">
+                    <MaterialCommunityIcons name="bullhorn-outline" size={20} color="#d97706" />
+                  </ProfileActionIcon>
+                  <ProfileActionTextGroup>
+                    <ProfileActionTitle>Minhas notícias</ProfileActionTitle>
+                    <ProfileActionSubtitle>Comunique-se com os cidadãos</ProfileActionSubtitle>
+                  </ProfileActionTextGroup>
+                  <Ionicons name="chevron-forward" size={20} color={portalTheme.muted} />
+                </ProfileAction>
+              ) : null}
 
               <ProfileAction activeOpacity={0.78} onPress={handleLogout} accessibilityRole="button" accessibilityLabel="Sair da conta">
                 <ProfileActionIcon bg="rgba(220, 38, 38, 0.1)">

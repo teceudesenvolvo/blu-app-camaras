@@ -102,7 +102,7 @@ const EmptyText = styled.Text`
 `;
 
 const FilterBar = styled.View`
-  padding: 0 18px 8px;
+  padding: 12px 18px 8px;
 `;
 
 const FilterChip = styled.TouchableOpacity`
@@ -110,15 +110,15 @@ const FilterChip = styled.TouchableOpacity`
   padding: 0 13px;
   border-radius: 18px;
   border-width: 1px;
-  border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};
-  background-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.card};
+  border-color: ${({ active, theme }) => active ? theme.portal.button : theme.portal.border};
+  background-color: ${({ active, theme }) => active ? theme.portal.button : theme.portal.card};
   align-items: center;
   justify-content: center;
   margin-right: 8px;
 `;
 
 const FilterText = styled.Text`
-  color: ${({ active, theme }) => active ? '#ffffff' : theme.portal.muted};
+  color: ${({ active, theme }) => active ? theme.portal.buttonText : theme.portal.muted};
   font-size: 12px;
   font-weight: 900;
 `;

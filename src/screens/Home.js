@@ -278,7 +278,7 @@ const MenuAction = ({ icon, label, onPress, gradient, badgeCount = 0 }) => {
         <MaterialCommunityIcons name={icon} size={32} color="#fff" />
       </GradientIconCircle>
     ) : (
-      <IconCircle style={{ backgroundColor: theme.portal.primary }}>
+      <IconCircle style={{ backgroundColor: theme.portal.button }}>
         <MaterialCommunityIcons name={icon} size={32} color={theme.portal.page} />
       </IconCircle>
     )}

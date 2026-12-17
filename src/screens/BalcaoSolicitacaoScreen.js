@@ -184,7 +184,7 @@ const TextArea = styled(Input)`
 `;
 
 const SubmitButton = styled.TouchableOpacity`
-  background-color: ${({ theme }) => theme.portal.primary};
+  background-color: ${({ theme }) => theme.portal.button};
   padding: 16px;
   border-radius: 8px;
   align-items: center;
@@ -193,7 +193,7 @@ const SubmitButton = styled.TouchableOpacity`
 `;
 
 const SubmitText = styled.Text`
-  color: #fff;
+  color: ${({ theme }) => theme.portal.buttonText};
   font-weight: bold;
   font-size: 16px;
 `;
@@ -207,7 +207,7 @@ const SlotContainer = styled.View`
 const SlotButton = styled.TouchableOpacity`
   padding: 10px 15px;
   border-radius: 20px;
-  background-color: ${({ selected, theme }) => selected ? theme.portal.primary : theme.portal.pageAlt};
+  background-color: ${({ selected, theme }) => selected ? theme.portal.button : theme.portal.pageAlt};
   border-width: 1px;
   border-color: ${({ selected, theme }) => selected ? theme.portal.primary : theme.portal.border};
   margin-right: 10px;
@@ -229,7 +229,7 @@ const TabContainer = styled.View`
 const TabButton = styled.TouchableOpacity`
   flex: 1;
   padding: 12px;
-  background-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.pageAlt};
+  background-color: ${({ active, theme }) => active ? theme.portal.button : theme.portal.pageAlt};
   border-width: 1px;
   border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};
   align-items: center;
@@ -280,7 +280,7 @@ const SelectedBg = styled.View`
   width: 10px;
   height: 10px;
   border-radius: 5px;
-  background-color: ${({ theme }) => theme.portal.primary};
+  background-color: ${({ theme }) => theme.portal.button};
 `;
 
 const documentsData = {

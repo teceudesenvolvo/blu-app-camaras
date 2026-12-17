@@ -319,10 +319,14 @@ export default function VereadoresScreen({ navigation }) {
   useEffect(() => {
     if (!selectedVereador?.id) return undefined;
     let active = true;
-    getDocs(query(collection(firestore, 'noticias'), where('gabineteId', '==', selectedVereador.id)))
-      .then(snapshot => {
+    Promise.all([
+      getDocs(query(collection(firestore, 'noticias'), where('vereadorId', '==', selectedVereador.id))),
+      getDocs(query(collection(firestore, 'noticias'), where('gabineteId', '==', selectedVereador.id))),
+    ]).then(([personalSnapshot, cabinetSnapshot]) => {
         if (!active) return;
-        setCabinetNews(snapshot.docs.map(item => ({ id: item.id, ...item.data() })).filter(item => ['Publicado', 'publicado', 'published'].includes(item.status) || item.publicada === true));
+        const records = new Map();
+        [...personalSnapshot.docs, ...cabinetSnapshot.docs].forEach(item => records.set(item.id, { id: item.id, ...item.data() }));
+        setCabinetNews([...records.values()].filter(item => ['Publicado', 'publicado', 'published'].includes(item.status) || item.publicada === true));
       }).catch(() => { if (active) setCabinetNews([]); });
     return () => { active = false; };
   }, [selectedVereador?.id]);

@@ -53,10 +53,12 @@ const defaults = {
   design: {
     primaryColor: chamberConfig.primaryColor || '#025AA1',
     secondaryColor: chamberConfig.secondaryColor || '#0284C7',
+    buttonColor: chamberConfig.primaryColor || '#025AA1', buttonTextColor: '#FFFFFF',
     accentColor: '#F59E0B', backgroundColor: '#F3F8FE', textColor: '#10233F',
     darkBackgroundColor: '#071827', darkSurfaceColor: '#133450', darkRaisedSurfaceColor: '#143957',
     darkTextColor: '#E8F2FB', darkStrongTextColor: '#F4F9FD', darkMutedTextColor: '#B9CEE0',
-    darkBorderColor: '#315D7D', darkInputBackgroundColor: '#102F49', darkPrimaryColor: '#42A9D5', darkAccentColor: '#FBBF24',
+    darkBorderColor: '#315D7D', darkInputBackgroundColor: '#102F49', darkPrimaryColor: '#42A9D5',
+    darkButtonColor: '#42A9D5', darkButtonTextColor: '#FFFFFF', darkAccentColor: '#FBBF24',
     borderRadius: 14,
   },
   branding: { logoUrl: '', compactLogoUrl: '', loginCoverUrl: '', logoAlt: 'Câmara Municipal' },

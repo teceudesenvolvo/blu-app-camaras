@@ -10,8 +10,8 @@ import { PortalBackground, PortalCard, PortalScreenHeader } from '../components/
 
 const Page = styled.ScrollView.attrs({ contentContainerStyle: { padding: 18, paddingBottom: 36 } })`flex: 1;`;
 const Tabs = styled.ScrollView.attrs({ horizontal: true, showsHorizontalScrollIndicator: false, contentContainerStyle: { gap: 8 } })`flex-grow: 0; margin-bottom: 16px;`;
-const Tab = styled.TouchableOpacity`padding: 11px 15px; border-radius: 12px; background-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.card}; border-width: 1px; border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};`;
-const TabText = styled.Text`color: ${({ active, theme }) => active ? '#fff' : theme.portal.text}; font-size: 13px; font-weight: 800;`;
+const Tab = styled.TouchableOpacity`padding: 11px 15px; border-radius: 12px; background-color: ${({ active, theme }) => active ? theme.portal.button : theme.portal.card}; border-width: 1px; border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};`;
+const TabText = styled.Text`color: ${({ active, theme }) => active ? theme.portal.buttonText : theme.portal.text}; font-size: 13px; font-weight: 800;`;
 const Card = styled(PortalCard)`margin-bottom: 12px;`;
 const SectionTitle = styled.Text`color: ${({ theme }) => theme.portal.text}; font-size: 17px; font-weight: 900; margin-bottom: 10px;`;
 const Muted = styled.Text`color: ${({ theme }) => theme.portal.muted}; font-size: 13px; line-height: 19px;`;
@@ -24,19 +24,19 @@ const RequestRow = styled.View`padding: 13px 0; border-bottom-width: 1px; border
 const RowText = styled.View`flex: 1; margin-right: 12px;`;
 const Name = styled.Text`color: ${({ theme }) => theme.portal.text}; font-size: 14px; font-weight: 800;`;
 const Preview = styled.Text`color: ${({ theme }) => theme.portal.muted}; font-size: 12px; line-height: 17px; margin-top: 4px;`;
-const Badge = styled.View`min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; align-items: center; justify-content: center; background-color: ${({ theme }) => theme.portal.primary};`;
+const Badge = styled.View`min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; align-items: center; justify-content: center; background-color: ${({ theme }) => theme.portal.button};`;
 const BadgeText = styled.Text`color: #fff; font-size: 11px; font-weight: 900;`;
 const Pill = styled.View`align-self: flex-start; padding: 5px 9px; border-radius: 10px; background-color: ${({ theme }) => `${theme.portal.primary}18`}; margin-top: 8px;`;
 const PillText = styled.Text`color: ${({ theme }) => theme.portal.primary}; font-size: 11px; font-weight: 800;`;
 const Actions = styled.View`flex-direction: row; flex-wrap: wrap; gap: 8px; margin-top: 12px;`;
-const Action = styled.TouchableOpacity`min-height: 42px; flex-direction: row; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border-radius: 10px; background-color: ${({ secondary, theme }) => secondary ? theme.portal.card : theme.portal.primary}; border-width: 1px; border-color: ${({ secondary, theme }) => secondary ? theme.portal.border : theme.portal.primary}; opacity: ${({ disabled }) => disabled ? 0.55 : 1};`;
+const Action = styled.TouchableOpacity`min-height: 42px; flex-direction: row; align-items: center; justify-content: center; gap: 7px; padding: 0 12px; border-radius: 10px; background-color: ${({ secondary, theme }) => secondary ? theme.portal.card : theme.portal.button}; border-width: 1px; border-color: ${({ secondary, theme }) => secondary ? theme.portal.border : theme.portal.primary}; opacity: ${({ disabled }) => disabled ? 0.55 : 1};`;
 const ActionText = styled.Text`color: ${({ secondary, theme }) => secondary ? theme.portal.text : '#fff'}; font-size: 12px; font-weight: 800;`;
-const Bubble = styled.View`align-self: ${({ mine }) => mine ? 'flex-end' : 'flex-start'}; max-width: 86%; padding: 10px 12px; margin: 5px 0; border-radius: 14px; background-color: ${({ mine, theme }) => mine ? theme.portal.primary : theme.portal.background}; border-width: ${({ mine }) => mine ? 0 : 1}px; border-color: ${({ theme }) => theme.portal.border};`;
+const Bubble = styled.View`align-self: ${({ mine }) => mine ? 'flex-end' : 'flex-start'}; max-width: 86%; padding: 10px 12px; margin: 5px 0; border-radius: 14px; background-color: ${({ mine, theme }) => mine ? theme.portal.button : theme.portal.background}; border-width: ${({ mine }) => mine ? 0 : 1}px; border-color: ${({ theme }) => theme.portal.border};`;
 const BubbleText = styled.Text`color: ${({ mine, theme }) => mine ? '#fff' : theme.portal.text}; font-size: 14px; line-height: 20px;`;
 const BubbleDate = styled.Text`color: ${({ mine, theme }) => mine ? 'rgba(255,255,255,.75)' : theme.portal.muted}; font-size: 10px; margin-top: 4px; text-align: right;`;
 const Composer = styled.View`flex-direction: row; align-items: flex-end; padding-top: 10px; border-top-width: 1px; border-top-color: ${({ theme }) => theme.portal.border};`;
 const Input = styled.TextInput`flex: 1; min-height: 44px; max-height: 110px; padding: 10px 12px; border-radius: 12px; border-width: 1px; border-color: ${({ theme }) => theme.portal.border}; background-color: ${({ theme }) => theme.portal.background}; color: ${({ theme }) => theme.portal.text};`;
-const Send = styled.TouchableOpacity`width: 44px; height: 44px; margin-left: 8px; border-radius: 22px; align-items: center; justify-content: center; background-color: ${({ theme }) => theme.portal.primary};`;
+const Send = styled.TouchableOpacity`width: 44px; height: 44px; margin-left: 8px; border-radius: 22px; align-items: center; justify-content: center; background-color: ${({ theme }) => theme.portal.button};`;
 const Empty = styled.View`align-items: center; padding: 28px 12px;`;
 
 const millis = value => value?.toMillis?.() || (value?.seconds ? value.seconds * 1000 : value ? new Date(value).getTime() || 0 : 0);

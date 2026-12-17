@@ -62,7 +62,7 @@ const WomanGradient = styled(LinearGradient).attrs({
 `;
 
 const ButtonText = styled.Text`
-  color: #fff;
+  color: ${({ theme }) => theme.portal.buttonText};
   font-size: 15px;
   font-weight: 900;
   margin-left: ${props => props.withIcon ? '9px' : '0px'};

@@ -11,8 +11,8 @@ import { useMobileModules } from '../context/MobileModulesContext';
 
 const Content = styled.ScrollView`flex: 1; padding: 18px;`;
 const TabBar = styled.ScrollView.attrs({ horizontal: true, showsHorizontalScrollIndicator: false })`margin: 0 -18px 16px; padding: 0 18px;`;
-const TabChip = styled.TouchableOpacity`min-height: 42px; padding: 0 16px; margin-right: 8px; border-radius: 12px; align-items: center; justify-content: center; background-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.card}; border-width: 1px; border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};`;
-const TabText = styled.Text`color: ${({ active, theme }) => active ? '#fff' : theme.portal.text}; font-size: 13px; font-weight: 900;`;
+const TabChip = styled.TouchableOpacity`min-height: 42px; padding: 0 16px; margin-right: 8px; border-radius: 12px; align-items: center; justify-content: center; background-color: ${({ active, theme }) => active ? theme.portal.button : theme.portal.card}; border-width: 1px; border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};`;
+const TabText = styled.Text`color: ${({ active, theme }) => active ? theme.portal.buttonText : theme.portal.text}; font-size: 13px; font-weight: 900;`;
 const Title = styled.Text`color: ${({ theme }) => theme.portal.text}; font-size: 18px; font-weight: 900;`;
 const Text = styled.Text`color: ${({ theme }) => theme.portal.muted}; font-size: 14px; line-height: 21px; margin-top: 8px;`;
 const ListItem = styled.View`padding: 12px 0; margin-top: 8px; border-top-width: 1px; border-top-color: ${({ theme }) => theme.portal.border};`;
@@ -23,16 +23,16 @@ const AppointmentTime = styled.Text`color: ${({ theme }) => theme.portal.primary
 const AppointmentStatus = styled.Text`color: ${({ theme }) => theme.portal.primary}; font-size: 11px; font-weight: 900; text-transform: uppercase;`;
 const AppointmentName = styled.Text`color: ${({ theme }) => theme.portal.text}; font-size: 16px; font-weight: 900; margin-top: 12px;`;
 const AppointmentMeta = styled.Text`color: ${({ theme }) => theme.portal.muted}; font-size: 13px; line-height: 19px; margin-top: 4px;`;
-const Button = styled.TouchableOpacity`margin-top: 18px; min-height: 50px; padding: 0 18px; align-items: center; justify-content: center; border-radius: 12px; background-color: ${({ theme }) => theme.portal.primary};`;
+const Button = styled.TouchableOpacity`margin-top: 18px; min-height: 50px; padding: 0 18px; align-items: center; justify-content: center; border-radius: 12px; background-color: ${({ theme }) => theme.portal.button};`;
 const ButtonText = styled.Text`color: white; font-size: 15px; font-weight: 900;`;
 const FormCard = styled(PortalCard)`margin-top: 18px;`;
 const SectionCard = styled(PortalCard)`margin-top: 18px;`;
 const ErrorText = styled.Text`margin-top: 18px; color: #d84a3a; font-size: 14px; line-height: 20px;`;
 const Input = styled.TextInput`min-height: 48px; margin-top: 10px; padding: 0 14px; border-radius: 10px; border-width: 1px; border-color: ${({ theme }) => theme.portal.border}; background-color: ${({ theme }) => theme.portal.pageAlt}; color: ${({ theme }) => theme.portal.text};`;
 const Step = styled.Text`color: ${({ theme }) => theme.portal.primary}; font-size: 13px; font-weight: 900; margin-top: 14px;`;
-const Choice = styled.TouchableOpacity`min-height: 48px; margin-top: 10px; padding: 0 14px; border-radius: 12px; align-items: center; justify-content: center; background-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.pageAlt}; border-width: 1px; border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};`;
+const Choice = styled.TouchableOpacity`min-height: 48px; margin-top: 10px; padding: 0 14px; border-radius: 12px; align-items: center; justify-content: center; background-color: ${({ active, theme }) => active ? theme.portal.button : theme.portal.pageAlt}; border-width: 1px; border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};`;
 const CheckboxRow = styled.TouchableOpacity`flex-direction: row; align-items: center; margin-top: 18px; padding: 4px 0;`;
-const Checkbox = styled.View`width: 24px; height: 24px; margin-right: 10px; border-radius: 6px; align-items: center; justify-content: center; background-color: ${({ checked, theme }) => checked ? theme.portal.primary : 'transparent'}; border-width: 2px; border-color: ${({ checked, theme }) => checked ? theme.portal.primary : theme.portal.border};`;
+const Checkbox = styled.View`width: 24px; height: 24px; margin-right: 10px; border-radius: 6px; align-items: center; justify-content: center; background-color: ${({ checked, theme }) => checked ? theme.portal.button : 'transparent'}; border-width: 2px; border-color: ${({ checked, theme }) => checked ? theme.portal.primary : theme.portal.border};`;
 const CheckboxMark = styled.Text`color: #fff; font-size: 16px; font-weight: 900;`;
 
 const APPOINTMENT_SOURCES = ['balcao-cidadao', 'procon-agendamentos', 'assessoria-microempreendedor', 'solicitacoes-vereadores', 'procon-atendimentos', 'ouvidoria', 'procuradoria-mulher', 'piel-atendimentos'];

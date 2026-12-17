@@ -180,7 +180,7 @@ const StatusBadge = styled.View`
 `;
 
 const StatusText = styled.Text`
-  color: #fff;
+  color: ${({ theme }) => theme.portal.buttonText};
   font-weight: bold;
   font-size: 12px;
 `;
@@ -233,7 +233,7 @@ const MessageBubble = styled.View`
   margin-bottom: 10px;
   max-width: 85%;
   align-self: ${props => props.isUser ? 'flex-end' : 'flex-start'};
-  background-color: ${({ isUser, theme }) => isUser ? theme.portal.primary : theme.portal.pageAlt};
+  background-color: ${({ isUser, theme }) => isUser ? theme.portal.button : theme.portal.pageAlt};
   border-width: ${props => props.isUser ? '0' : '1px'};
   border-color: ${({ theme }) => theme.portal.border};
 `;
@@ -278,7 +278,7 @@ const SlotContainer = styled.View`
 const SlotButton = styled.TouchableOpacity`
   padding: 8px 12px;
   border-radius: 20px;
-  background-color: ${({ selected, theme }) => selected ? theme.portal.primary : theme.portal.pageAlt};
+  background-color: ${({ selected, theme }) => selected ? theme.portal.button : theme.portal.pageAlt};
   margin-right: 8px;
   margin-bottom: 8px;
   border-width: 1px;
@@ -755,7 +755,7 @@ export default function BalcaoDetalheScreen({ route, navigation }) {
                                     onPress={handleScheduleSubmit}
                                     disabled={scheduling || !appointmentTime}
                                     style={{
-                                        backgroundColor: theme.portal.primary,
+                                        backgroundColor: theme.portal.button,
                                         padding: 15,
                                         borderRadius: 8,
                                         marginTop: 15,

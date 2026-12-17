@@ -18,7 +18,7 @@ import { portalTheme } from '../styles/portalTheme';
 const RetryButton = styled.TouchableOpacity`
   margin-top: 15px;
   padding: 12px 18px;
-  background-color: ${({ theme }) => theme.portal.primary};
+  background-color: ${({ theme }) => theme.portal.button};
   border-radius: 12px;
 `;
 

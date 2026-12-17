@@ -2,6 +2,7 @@ import { logger } from "firebase-functions";
 import { defineSecret } from "firebase-functions/params";
 import { onRequest } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
+import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import { XMLParser } from "fast-xml-parser";
 import admin from "firebase-admin";
 import { google, youtube_v3 } from "googleapis";
@@ -338,6 +339,60 @@ async function notifyUsersAboutNewYoutubeVideo(params: {
 
   return created;
 }
+
+export const notifyUsersAboutCouncillorNews = onDocumentWritten(
+  { document: "noticias/{newsId}", region: functionsRegion },
+  async (event) => {
+    const before = event.data?.before.data();
+    const news = event.data?.after.data();
+    if (!news || news.status !== "Publicado" || news.authorType !== "Vereador" || !news.authorUserId || !news.vereadorId) return;
+    if (before?.status === "Publicado") return;
+    if (news.notificationSentAt) return;
+
+    const db = admin.firestore();
+    const authorSnapshot = await db.collection("users").doc(String(news.authorUserId)).get();
+    const author = authorSnapshot.data() ?? {};
+    if (author.tipo !== "Vereador" || author.vereadorPublicoId !== news.vereadorId) {
+      logger.warn("Notícia de vereador ignorada: vínculo do autor não confere.", { newsId: event.params.newsId });
+      return;
+    }
+    const councilorSnapshot = await db.collection("vereadores").doc(String(news.vereadorId)).get();
+    const linkedExternally = author.vereadorSource === "legislativeApi" && author.vereadorPublicoId === news.vereadorId;
+    if (!linkedExternally && (!councilorSnapshot.exists || councilorSnapshot.data()?.userId !== news.authorUserId)) {
+      logger.warn("Notícia de vereador ignorada: cadastro público não confirma o vínculo.", { newsId: event.params.newsId });
+      return;
+    }
+
+    const usersSnapshot = await db.collection("users").get();
+    let batch = db.batch();
+    let operationCount = 0;
+    for (const userDoc of usersSnapshot.docs) {
+      if (userDoc.id === news.authorUserId) continue;
+      const recipient = userDoc.data() ?? {};
+      if (news.flavorId && recipient.flavorId && recipient.flavorId !== news.flavorId) continue;
+      const notificationRef = db.collection("notifications").doc(`${event.params.newsId}_${userDoc.id}`);
+      const vereadorNome = news.vereadorNome || author.vereadorNome || author.name || "Vereador";
+      batch.set(notificationRef, {
+        userId: userDoc.id,
+        flavorId: news.flavorId || recipient.flavorId || process.env.APP_FLAVOR_ID || "tenant",
+        tituloNotification: `Vereador ${vereadorNome} Comunica`,
+        descricaoNotification: news.titulo || "Há uma nova publicação do vereador.",
+        createdAt: admin.firestore.FieldValue.serverTimestamp(),
+        read: false,
+        isRead: false,
+        data: { screen: "NoticiaDetalhe", type: "news", id: event.params.newsId, vereadorId: news.vereadorId },
+      });
+      operationCount += 1;
+      if (operationCount >= 450) {
+        await batch.commit();
+        batch = db.batch();
+        operationCount = 0;
+      }
+    }
+    if (operationCount) await batch.commit();
+    await event.data?.after.ref.update({ notificationSentAt: admin.firestore.FieldValue.serverTimestamp() });
+  },
+);
 
 async function subscribeToYoutubeWebSub(
   callbackUrl: string,

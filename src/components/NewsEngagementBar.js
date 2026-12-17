@@ -134,7 +134,7 @@ const SendButton = styled.TouchableOpacity`
   align-items: center;
   justify-content: center;
   margin-left: 8px;
-  background-color: ${({ theme }) => theme.portal.primary};
+  background-color: ${({ theme }) => theme.portal.button};
 `;
 
 export default function NewsEngagementBar({ news, compact = false }) {

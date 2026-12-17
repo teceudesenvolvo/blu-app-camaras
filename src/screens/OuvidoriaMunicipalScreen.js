@@ -132,7 +132,7 @@ const SelectText = styled.Text`
 `;
 
 const ConfirmButton = styled.TouchableOpacity`
-  background-color: ${({ theme }) => theme.portal.primary};
+  background-color: ${({ theme }) => theme.portal.button};
   padding: 15px;
   border-radius: 8px;
   align-items: center;

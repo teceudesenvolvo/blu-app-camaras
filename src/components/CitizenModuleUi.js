@@ -16,8 +16,8 @@ export function ModuleText({ children, muted = false, heading = false, style }) 
 
 export function ModuleButton({ children, onPress, disabled = false, secondary = false, style }) {
   const colors = useTheme().portal;
-  return <TouchableOpacity accessibilityRole="button" onPress={onPress} disabled={disabled} style={[{ minHeight: 48, marginTop: 12, paddingHorizontal: 12, justifyContent: 'center', alignItems: 'center', borderRadius: 8, borderWidth: secondary ? 1 : 0, borderColor: colors.border, backgroundColor: secondary ? colors.card : colors.primary, opacity: disabled ? 0.5 : 1 }, style]}>
-    <Text style={{ color: secondary ? colors.primary : '#fff', textAlign: 'center', fontWeight: '800', fontSize: 14 }}>{children}</Text>
+  return <TouchableOpacity accessibilityRole="button" onPress={onPress} disabled={disabled} style={[{ minHeight: 48, marginTop: 12, paddingHorizontal: 12, justifyContent: 'center', alignItems: 'center', borderRadius: 8, borderWidth: secondary ? 1 : 0, borderColor: colors.border, backgroundColor: secondary ? colors.card : colors.button, opacity: disabled ? 0.5 : 1 }, style]}>
+    <Text style={{ color: secondary ? colors.primary : colors.buttonText, textAlign: 'center', fontWeight: '800', fontSize: 14 }}>{children}</Text>
   </TouchableOpacity>;
 }
 

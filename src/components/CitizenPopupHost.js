@@ -1,26 +1,26 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Linking, Modal, Pressable } from 'react-native';
-import styled from 'styled-components/native';
+import styled, { useTheme } from 'styled-components/native';
 
-import { AuthContext } from '../context/AuthContext';
 import { useMobileModules } from '../context/MobileModulesContext';
-import { isSystemRootEmail, moduleForScreen } from '../config/mobileModules';
+import { moduleForScreen } from '../config/mobileModules';
 
 const Overlay = styled.View`flex: 1; justify-content: center; padding: 24px; background-color: rgba(5, 18, 33, 0.68);`;
 const PopupCard = styled.View`max-height: 88%; overflow: hidden; border-radius: 18px; background-color: ${({ theme }) => theme.portal.card}; border-width: 1px; border-color: ${({ theme }) => theme.portal.border};`;
 const Cover = styled(Image)`width: 100%; height: 210px; background-color: ${({ theme }) => theme.portal.pageAlt};`;
-const CloseButton = styled(Pressable)`position: absolute; top: 12px; right: 12px; z-index: 2; width: 38px; height: 38px; align-items: center; justify-content: center; border-radius: 19px; background-color: rgba(15, 23, 42, 0.76);`;
+const CloseRow = styled.View`flex-direction: row; justify-content: flex-end; margin-bottom: 8px;`;
+const CloseButton = styled(Pressable)`width: 38px; height: 38px; align-items: center; justify-content: center; border-radius: 19px; background-color: ${({ theme }) => theme.portal.pageAlt}; border-width: 1px; border-color: ${({ theme }) => theme.portal.border};`;
 const Copy = styled.ScrollView`flex-shrink: 1; padding: 22px;`;
 const Eyebrow = styled.Text`font-size: 11px; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase; color: ${({ theme }) => theme.portal.primary};`;
 const Title = styled.Text`margin-top: 6px; font-size: 22px; line-height: 29px; font-weight: 900; color: ${({ theme }) => theme.portal.text};`;
 const Message = styled.Text`margin-top: 10px; font-size: 15px; line-height: 23px; color: ${({ theme }) => theme.portal.muted};`;
-const Action = styled(Pressable)`min-height: 48px; justify-content: center; align-items: center; margin-top: 18px; padding: 12px 16px; border-radius: 10px; background-color: ${({ theme }) => theme.portal.primary};`;
-const ActionText = styled.Text`font-size: 14px; font-weight: 900; color: #fff; text-align: center;`;
-const Dismiss = styled(Pressable)`min-height: 42px; justify-content: center; align-items: center; margin-top: 6px;`;
-const DismissText = styled.Text`font-size: 14px; font-weight: 800; color: ${({ theme }) => theme.portal.muted};`;
+const Action = styled(Pressable)`min-height: 48px; justify-content: center; align-items: center; margin-top: 18px; padding: 12px 16px; border-radius: 10px; background-color: ${({ theme }) => theme.portal.button};`;
+const ActionText = styled.Text`font-size: 14px; font-weight: 900; color: ${({ theme }) => theme.portal.buttonText}; text-align: center;`;
+const Dismiss = styled(Pressable)`min-height: 48px; justify-content: center; align-items: center; margin-top: 18px; padding: 12px 16px; border-radius: 10px; background-color: ${({ theme }) => theme.portal.button};`;
+const DismissText = styled.Text`font-size: 14px; font-weight: 900; color: ${({ theme }) => theme.portal.buttonText}; text-align: center;`;
 
 const routeForPopupUrl = value => {
   const path = String(value || '').trim().split(/[?#]/)[0].replace(/\/$/, '').toLowerCase();
@@ -54,8 +54,8 @@ const getLeafRoute = state => {
 };
 
 export default function CitizenPopupHost({ navigation }) {
-  const { user } = useContext(AuthContext);
-  const { loading, role, settings } = useMobileModules();
+  const theme = useTheme();
+  const { loading, settings } = useMobileModules();
   const [route, setRoute] = useState(() => getLeafRoute(navigation.getRootState?.()));
   const [popup, setPopup] = useState(null);
   const [dismissTick, setDismissTick] = useState(0);
@@ -88,7 +88,7 @@ export default function CitizenPopupHost({ navigation }) {
   useEffect(() => {
     let cancelled = false;
     setPopup(null);
-    if (loading || !user || (role != null && role !== 'Cidadão') || isSystemRootEmail(settings, user.email)) return undefined;
+    if (loading || route?.name === 'AdminPopups') return undefined;
     const now = Date.now();
     const candidates = (Array.isArray(settings?.popups) ? settings.popups : []).filter(item => {
       if (item.active === false) return false;
@@ -116,7 +116,7 @@ export default function CitizenPopupHost({ navigation }) {
     };
     selectPopup().catch(error => console.warn('Não foi possível verificar os avisos publicados:', error));
     return () => { cancelled = true; };
-  }, [loading, user, role, settings, routeKey, routeModule, dismissTick, scheduleTick]);
+  }, [loading, settings, route?.name, routeKey, routeModule, dismissTick, scheduleTick]);
 
   const closePopup = async () => {
     if (!popup) return;
@@ -148,9 +148,11 @@ export default function CitizenPopupHost({ navigation }) {
   return <Modal visible={Boolean(popup)} transparent animationType="fade" onRequestClose={closePopup} statusBarTranslucent>
     <Overlay>
       <PopupCard>
-        <CloseButton onPress={closePopup} accessibilityRole="button" accessibilityLabel="Fechar aviso"><MaterialCommunityIcons name="close" size={22} color="#fff" /></CloseButton>
         {popup?.imageUrl ? <Cover source={{ uri: popup.imageUrl }} contentFit="cover" accessibilityLabel={popup.imageAlt || popup.title || 'Imagem do aviso'} /> : null}
         <Copy showsVerticalScrollIndicator={false}>
+          <CloseRow>
+            <CloseButton onPress={closePopup} accessibilityRole="button" accessibilityLabel="Fechar aviso"><MaterialCommunityIcons name="close" size={22} color={theme.portal.text} /></CloseButton>
+          </CloseRow>
           {popup?.eyebrow ? <Eyebrow>{popup.eyebrow}</Eyebrow> : null}
           <Title>{popup?.title || 'Aviso'}</Title>
           {popup?.message ? <Message>{popup.message}</Message> : null}

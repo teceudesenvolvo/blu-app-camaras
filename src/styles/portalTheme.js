@@ -4,6 +4,8 @@ const configTheme = Constants.expoConfig?.extra?.theme || {};
 
 const lightTheme = {
   primary: configTheme.primary || '#025AA1',
+  button: configTheme.button || configTheme.primary || '#025AA1',
+  buttonText: '#ffffff',
   primaryDark: '#014377',
   secondary: configTheme.secondary || '#f9c204',
   accent: configTheme.accent || '#F59E0B',
@@ -21,6 +23,8 @@ const lightTheme = {
 
 const darkTheme = {
   primary: '#38a7f0',
+  button: '#38a7f0',
+  buttonText: '#ffffff',
   primaryDark: '#7cc4f2',
   secondary: '#facc15',
   accent: '#facc15',
@@ -63,6 +67,8 @@ export const applyPortalTheme = (mode, design = {}) => {
   const darkOverrides = mode === 'dark' ? {
     primary: design.darkPrimaryColor || base.primary,
     primaryDark: design.darkPrimaryColor || base.primaryDark,
+    button: design.darkButtonColor || design.darkPrimaryColor || base.button,
+    buttonText: design.darkButtonTextColor || base.buttonText,
     secondary: design.darkAccentColor || base.secondary,
     accent: design.darkAccentColor || base.accent,
     page: design.darkBackgroundColor || base.page,
@@ -80,6 +86,8 @@ export const applyPortalTheme = (mode, design = {}) => {
     ...darkOverrides,
     ...(mode === 'light' ? {
       primary: design.primaryColor || base.primary,
+      button: design.buttonColor || design.primaryColor || base.button,
+      buttonText: design.buttonTextColor || base.buttonText,
       secondary: design.secondaryColor || base.secondary,
       accent: design.accentColor || base.accent,
       page: design.backgroundColor || base.page,
@@ -91,5 +99,6 @@ export const applyPortalTheme = (mode, design = {}) => {
     ? [portalTheme.page, portalTheme.card, portalTheme.pageAlt]
     : lightGradients.page;
   portalGradients.primary = [portalTheme.primary, mode === 'dark' ? portalTheme.primaryDark : (design.secondaryColor || portalTheme.primary)];
+  portalGradients.button = [portalTheme.button, portalTheme.button];
   return { ...portalTheme };
 };

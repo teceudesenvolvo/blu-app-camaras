@@ -149,6 +149,8 @@ const guardedScreens = {
     PanicLocation: guardScreen(PanicLocationScreen, 'procuradoria'),
 };
 
+const VereadorNoticiasScreen = props => <AdminNoticiasScreen {...props} personalMode />;
+
 const getNotificationRoute = (data = {}) => {
     if (data.type === 'service-evaluation') {
         return {
@@ -545,6 +547,7 @@ function NavigationContent() {
                     <Stack.Screen name="BalcaoCidadao" component={guardedScreens.BalcaoCidadao} />
                     <Stack.Screen name="Notificacoes" component={NotificacoesScreen} />
                     <Stack.Screen name="PerfilDadosPessoais" component={PerfilDadosPessoaisScreen} />
+                    <Stack.Screen name="VereadorNoticias" component={VereadorNoticiasScreen} />
                     <Stack.Screen name="PerfilSeguranca" component={PerfilSegurancaScreen} />
                     <Stack.Screen name="PerfilBeneficiarios" component={PerfilBeneficiariosScreen} />
                     <Stack.Screen name="ProcuradoriaSolicitacao" component={guardedScreens.ProcuradoriaSolicitacao} />

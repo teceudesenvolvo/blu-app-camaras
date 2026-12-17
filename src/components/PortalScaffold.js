@@ -105,7 +105,7 @@ export const PortalPrimaryButton = styled.TouchableOpacity`
   border-radius: 12px;
   overflow: hidden;
   opacity: ${props => props.disabled ? 0.72 : 1};
-  shadow-color: ${({ theme }) => theme.portal.primary};
+  shadow-color: ${({ theme }) => theme.portal.button};
   shadow-offset: 0px 8px;
   shadow-opacity: 0.22;
   shadow-radius: 14px;
@@ -113,7 +113,7 @@ export const PortalPrimaryButton = styled.TouchableOpacity`
 `;
 
 export const PortalButtonGradient = styled(LinearGradient).attrs(({ theme }) => ({
-  colors: theme.gradients?.primary || portalGradients.primary,
+  colors: theme.gradients?.button || portalGradients.button || portalGradients.primary,
   start: { x: 0, y: 0 },
   end: { x: 1, y: 1 },
 }))`
@@ -125,7 +125,7 @@ export const PortalButtonGradient = styled(LinearGradient).attrs(({ theme }) => 
 `;
 
 export const PortalButtonText = styled.Text`
-  color: #ffffff;
+  color: ${({ theme }) => theme.portal.buttonText};
   font-size: 16px;
   font-weight: 900;
 `;

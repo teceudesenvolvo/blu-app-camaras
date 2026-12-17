@@ -53,7 +53,7 @@ const SaveButton = styled.TouchableOpacity`
   border-radius: 14px;
   align-items: center;
   justify-content: center;
-  background-color: ${({ theme }) => theme.portal.primary};
+  background-color: ${({ theme }) => theme.portal.button};
   margin-top: 8px;
   opacity: ${props => props.disabled ? 0.72 : 1};
 `;

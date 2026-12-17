@@ -14,8 +14,8 @@ import { uploadFileToStorage } from '../../services/storageService';
 
 const Bar = styled.View`padding: 14px 18px 6px;`;
 const Horizontal = styled(ScrollView).attrs({ horizontal: true, showsHorizontalScrollIndicator: false })`margin-bottom: 8px;`;
-const Chip = styled.TouchableOpacity`padding: 10px 13px; margin-right: 8px; border-radius: 12px; background-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.card}; border-width: 1px; border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};`;
-const ChipText = styled.Text`color: ${({ active, theme }) => active ? '#fff' : theme.portal.text}; font-size: 12px; font-weight: 800;`;
+const Chip = styled.TouchableOpacity`padding: 10px 13px; margin-right: 8px; border-radius: 12px; background-color: ${({ active, theme }) => active ? theme.portal.button : theme.portal.card}; border-width: 1px; border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};`;
+const ChipText = styled.Text`color: ${({ active, theme }) => active ? theme.portal.buttonText : theme.portal.text}; font-size: 12px; font-weight: 800;`;
 const Search = styled(TextInput)`height: 44px; padding: 0 12px; border-radius: 11px; border-width: 1px; border-color: ${({ theme }) => theme.portal.border}; color: ${({ theme }) => theme.portal.text}; background-color: ${({ theme }) => theme.portal.card};`;
 const Card = styled.TouchableOpacity`margin: 6px 18px; padding: 16px; border-radius: 14px; background-color: ${({ theme }) => theme.portal.card}; border-width: 1px; border-color: ${({ theme }) => theme.portal.border};`;
 const Row = styled.View`flex-direction: row; align-items: center;`;
@@ -26,10 +26,10 @@ const Empty = styled.Text`color: ${({ theme }) => theme.portal.muted}; text-alig
 const FormCard = styled(PortalCard)`margin: 18px;`;
 const Label = styled.Text`color: ${({ theme }) => theme.portal.text}; font-size: 13px; font-weight: 800; margin-top: 12px;`;
 const Input = styled(TextInput)`height: 44px; margin-top: 7px; padding: 0 12px; border-radius: 10px; border-width: 1px; border-color: ${({ theme }) => theme.portal.border}; color: ${({ theme }) => theme.portal.text}; background-color: ${({ theme }) => theme.portal.pageAlt};`;
-const Action = styled.TouchableOpacity`margin-top: 12px; padding: 13px; border-radius: 11px; align-items: center; background-color: ${({ theme }) => theme.portal.primary};`;
-const ActionText = styled.Text`color: #fff; font-weight: 900;`;
+const Action = styled.TouchableOpacity`margin-top: 12px; padding: 13px; border-radius: 11px; align-items: center; background-color: ${({ theme }) => theme.portal.button};`;
+const ActionText = styled.Text`color: ${({ theme }) => theme.portal.buttonText}; font-weight: 900;`;
 const FullWidthAction = styled(Action)`margin-left: 0; margin-right: 0;`;
-const FloatingAction = styled.TouchableOpacity`position: absolute; right: 22px; bottom: 26px; width: 56px; height: 56px; border-radius: 28px; align-items: center; justify-content: center; background-color: ${({ theme }) => theme.portal.primary}; elevation: 6; shadow-color: #000; shadow-opacity: .22; shadow-radius: 7px; shadow-offset: 0px 4px;`;
+const FloatingAction = styled.TouchableOpacity`position: absolute; right: 22px; bottom: 26px; width: 56px; height: 56px; border-radius: 28px; align-items: center; justify-content: center; background-color: ${({ theme }) => theme.portal.button}; elevation: 6; shadow-color: #000; shadow-opacity: .22; shadow-radius: 7px; shadow-offset: 0px 4px;`;
 const ScanButton = styled.TouchableOpacity`flex-direction: row; align-items: center; justify-content: center; margin-top: 12px; padding: 12px; border-radius: 11px; border-width: 1px; border-color: ${({ theme }) => theme.portal.primary}; background-color: ${({ theme }) => `${theme.portal.primary}16`};`;
 const ScanButtonText = styled.Text`margin-left: 8px; color: ${({ theme }) => theme.portal.primary}; font-weight: 900;`;
 const ImagePreview = styled.Image`width: 100%; height: 150px; margin-top: 12px; border-radius: 10px;`;
@@ -44,7 +44,7 @@ const SectionTitle = styled.Text`color: ${({ theme }) => theme.portal.text}; fon
 const ChartRow = styled.View`flex-direction: row; align-items: center; margin-top: 9px;`;
 const ChartLabel = styled.Text`width: 92px; color: ${({ theme }) => theme.portal.muted}; font-size: 11px;`;
 const ChartTrack = styled.View`flex: 1; height: 9px; border-radius: 5px; background-color: ${({ theme }) => theme.portal.pageAlt}; overflow: hidden;`;
-const ChartBar = styled.View`height: 100%; border-radius: 5px; background-color: ${({ theme }) => theme.portal.primary}; width: ${({ width }) => `${width}%`};`;
+const ChartBar = styled.View`height: 100%; border-radius: 5px; background-color: ${({ theme }) => theme.portal.button}; width: ${({ width }) => `${width}%`};`;
 const ChartCount = styled.Text`width: 28px; margin-left: 7px; color: ${({ theme }) => theme.portal.text}; font-size: 11px; font-weight: 800; text-align: right;`;
 const DashboardCard = styled(PortalCard)`margin: 0 0 12px; padding: 16px;`;
 const STATUS = { requested: 'Solicitado', awaiting_authorization: 'Aguardando autorização', authorized: 'Autorizado', separating: 'Em separação', delivered: 'Entregue', received: 'Recebido', cancelled: 'Cancelado' };

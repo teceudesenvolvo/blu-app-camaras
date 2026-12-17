@@ -13,8 +13,8 @@ import { useInternalDetailNavigation } from '../hooks/useInternalDetailNavigatio
 
 const FilterRow = styled.View`padding: 14px 18px 4px;`;
 const FilterScroll = styled(ScrollView).attrs({ horizontal: true, showsHorizontalScrollIndicator: false })`margin-bottom: 8px;`;
-const FilterChip = styled.TouchableOpacity`padding: 10px 13px; margin-right: 8px; border-radius: 12px; background-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.card}; border-width: 1px; border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};`;
-const FilterChipText = styled.Text`font-size: 12px; font-weight: 800; color: ${({ active, theme }) => active ? '#fff' : theme.portal.text};`;
+const FilterChip = styled.TouchableOpacity`padding: 10px 13px; margin-right: 8px; border-radius: 12px; background-color: ${({ active, theme }) => active ? theme.portal.button : theme.portal.card}; border-width: 1px; border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};`;
+const FilterChipText = styled.Text`font-size: 12px; font-weight: 800; color: ${({ active, theme }) => active ? theme.portal.buttonText : theme.portal.text};`;
 const FilterInput = styled(TextInput)`height: 44px; flex: 1; padding: 0 12px; border-radius: 11px; border-width: 1px; border-color: ${({ theme }) => theme.portal.border}; background-color: ${({ theme }) => theme.portal.card}; color: ${({ theme }) => theme.portal.text}; font-size: 12px;`;
 const DateRow = styled.View`flex-direction: row; gap: 8px; margin-top: 8px;`;
 const DateField = styled.TouchableOpacity`height: 44px; flex: 1; padding: 0 12px; border-radius: 11px; border-width: 1px; border-color: ${({ theme }) => theme.portal.border}; background-color: ${({ theme }) => theme.portal.card}; justify-content: center;`;
@@ -36,14 +36,14 @@ const DetailValue = styled.Text`color: ${({ theme }) => theme.portal.text}; font
 const CardBeneficiary = styled.Text`color: ${({ theme }) => theme.portal.muted}; font-size: 13px; font-style: italic; margin-top: 4px;`;
 const CardDate = styled.Text`color: ${({ theme }) => theme.portal.muted}; font-size: 13px; margin-top: 4px;`;
 const StatusRow = styled.View`flex-direction: row; flex-wrap: wrap; margin-top: 8px;`;
-const StatusButton = styled.TouchableOpacity`padding: 10px 12px; border-radius: 10px; margin: 0 7px 7px 0; background-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.pageAlt};`;
-const StatusText = styled.Text`color: ${({ active, theme }) => active ? '#fff' : theme.portal.text}; font-size: 12px; font-weight: 800;`;
+const StatusButton = styled.TouchableOpacity`padding: 10px 12px; border-radius: 10px; margin: 0 7px 7px 0; background-color: ${({ active, theme }) => active ? theme.portal.button : theme.portal.pageAlt};`;
+const StatusText = styled.Text`color: ${({ active, theme }) => active ? theme.portal.buttonText : theme.portal.text}; font-size: 12px; font-weight: 800;`;
 const NoteInput = styled(TextInput)`min-height: 92px; margin-top: 8px; padding: 12px; border-radius: 10px; border-width: 1px; border-color: ${({ theme }) => theme.portal.border}; color: ${({ theme }) => theme.portal.text}; background-color: ${({ theme }) => theme.portal.pageAlt}; text-align-vertical: top;`;
-const ActionButton = styled.TouchableOpacity`margin-top: 12px; padding: 13px; border-radius: 11px; align-items: center; background-color: ${({ theme }) => theme.portal.primary};`;
-const ActionText = styled.Text`color: #fff; font-weight: 900;`;
+const ActionButton = styled.TouchableOpacity`margin-top: 12px; padding: 13px; border-radius: 11px; align-items: center; background-color: ${({ theme }) => theme.portal.button};`;
+const ActionText = styled.Text`color: ${({ theme }) => theme.portal.buttonText}; font-weight: 900;`;
 const DetailTabs = styled.View`flex-direction: row; flex-wrap: wrap; padding: 14px 18px 0;`;
-const DetailTab = styled.TouchableOpacity`padding: 10px 12px; margin: 0 7px 8px 0; border-radius: 10px; background-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.card};`;
-const DetailTabText = styled.Text`color: ${({ active, theme }) => active ? '#fff' : theme.portal.text}; font-size: 12px; font-weight: 900;`;
+const DetailTab = styled.TouchableOpacity`padding: 10px 12px; margin: 0 7px 8px 0; border-radius: 10px; background-color: ${({ active, theme }) => active ? theme.portal.button : theme.portal.card};`;
+const DetailTabText = styled.Text`color: ${({ active, theme }) => active ? theme.portal.buttonText : theme.portal.text}; font-size: 12px; font-weight: 900;`;
 const FileRow = styled.TouchableOpacity`padding: 12px 0; border-bottom-width: 1px; border-bottom-color: ${({ theme }) => theme.portal.border};`;
 
 const STATUS_FILTERS = ['Todas', 'Aguardando Atendimento', 'Agendamento Liberado', 'Agendado', 'Em Análise', 'Documentação Reprovada', 'Documentação Reenviada', 'Documento em emissão', 'Documento Pronto', 'Concluído', 'Não Classificado'];

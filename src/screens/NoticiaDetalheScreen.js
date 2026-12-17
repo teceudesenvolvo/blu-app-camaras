@@ -79,7 +79,7 @@ const LinkButton = styled.TouchableOpacity`
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  background-color: ${({ theme }) => theme.portal.primary};
+  background-color: ${({ theme }) => theme.portal.button};
   padding: 16px;
   border-radius: 12px;
   margin-top: 30px;

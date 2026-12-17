@@ -41,7 +41,7 @@ const Chip = styled.TouchableOpacity`
   padding: 0 13px;
   margin-right: 8px;
   border-radius: 12px;
-  background-color: ${({ active, theme }) => (active ? theme.portal.primary : theme.portal.card)};
+  background-color: ${({ active, theme }) => (active ? theme.portal.button : theme.portal.card)};
   border-width: 1px;
   border-color: ${({ active, theme }) => (active ? theme.portal.primary : theme.portal.border)};
 `;
@@ -119,7 +119,7 @@ const Tab = styled.TouchableOpacity`
   padding: 11px 15px;
   margin-right: 8px;
   border-radius: 10px;
-  background-color: ${({ active, theme }) => (active ? theme.portal.primary : theme.portal.card)};
+  background-color: ${({ active, theme }) => (active ? theme.portal.button : theme.portal.card)};
 `;
 const TabText = styled.Text`
   color: ${({ active, theme }) => (active ? "#fff" : theme.portal.text)};

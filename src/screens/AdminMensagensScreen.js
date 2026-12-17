@@ -23,8 +23,8 @@ const HeaderIcon = styled.View`width: 42px; height: 42px; border-radius: 21px; a
 const Body = styled.View`flex: 1; flex-direction: row; padding: 14px 18px 112px; gap: 14px;`;
 const Sidebar = styled.View`width: 42%; max-width: 300px;`;
 const AreaTabs = styled.ScrollView.attrs({ contentContainerStyle: { alignItems: 'center' } })`height: 52px; flex-grow: 0; margin-bottom: 12px;`;
-const Tab = styled.TouchableOpacity`height: 42px; align-self: center; justify-content: center; padding: 0 15px; border-radius: 12px; background-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.card}; border-width: 1px; border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border}; margin-right: 7px;`;
-const TabText = styled.Text`color: ${({ active, theme }) => active ? '#fff' : theme.portal.text}; font-size: 12px; font-weight: 900;`;
+const Tab = styled.TouchableOpacity`height: 42px; align-self: center; justify-content: center; padding: 0 15px; border-radius: 12px; background-color: ${({ active, theme }) => active ? theme.portal.button : theme.portal.card}; border-width: 1px; border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border}; margin-right: 7px;`;
+const TabText = styled.Text`color: ${({ active, theme }) => active ? theme.portal.buttonText : theme.portal.text}; font-size: 12px; font-weight: 900;`;
 const FilterRow = styled.View`flex-direction: row; gap: 6px; margin-bottom: 16px;`;
 const Filter = styled.TouchableOpacity`flex: 1; padding: 8px 4px; border-radius: 10px; align-items: center; background-color: ${({ active, theme }) => active ? `${theme.portal.primary}20` : theme.portal.card}; border-width: 1px; border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};`;
 const FilterText = styled.Text`color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.muted}; font-size: 10px; font-weight: 900;`;
@@ -36,14 +36,14 @@ const ThreadInfo = styled.View`flex: 1;`;
 const ThreadName = styled.Text`color: ${({ theme }) => theme.portal.text}; font-size: 13px; font-weight: 900;`;
 const ThreadPreview = styled.Text`color: ${({ theme }) => theme.portal.muted}; font-size: 11px; margin-top: 3px;`;
 const ThreadTime = styled.Text`color: ${({ theme }) => theme.portal.subtle}; font-size: 10px;`;
-const Badge = styled.View`min-width: 22px; height: 22px; padding: 0 7px; align-self: flex-start; border-radius: 11px; align-items: center; justify-content: center; background-color: ${({ theme }) => theme.portal.primary}; margin-top: 7px;`;
+const Badge = styled.View`min-width: 22px; height: 22px; padding: 0 7px; align-self: flex-start; border-radius: 11px; align-items: center; justify-content: center; background-color: ${({ theme }) => theme.portal.button}; margin-top: 7px;`;
 const BadgeText = styled.Text`color: #fff; font-size: 10px; font-weight: 900;`;
 const Chat = styled.View`flex: 1; border-radius: 16px; overflow: hidden; background-color: ${({ theme }) => theme.portal.card}; border-width: 1px; border-color: ${({ theme }) => theme.portal.border};`;
 const ChatHeader = styled.View`padding: 12px; flex-direction: row; align-items: center; border-bottom-width: 1px; border-bottom-color: ${({ theme }) => theme.portal.border};`;
 const ChatTitle = styled.Text`color: ${({ theme }) => theme.portal.text}; font-size: 14px; font-weight: 900;`;
 const ChatMeta = styled.Text`color: ${({ theme }) => theme.portal.muted}; font-size: 11px; margin-top: 3px;`;
 const ChatList = styled.FlatList`flex: 1;`;
-const Bubble = styled.View`align-self: ${({ mine }) => mine ? 'flex-end' : 'flex-start'}; max-width: 82%; padding: 9px 11px; margin: 5px 10px; border-radius: 15px; background-color: ${({ mine, theme }) => mine ? theme.portal.primary : theme.portal.background}; border-width: ${({ mine }) => mine ? 0 : 1}px; border-color: ${({ theme }) => theme.portal.border};`;
+const Bubble = styled.View`align-self: ${({ mine }) => mine ? 'flex-end' : 'flex-start'}; max-width: 82%; padding: 9px 11px; margin: 5px 10px; border-radius: 15px; background-color: ${({ mine, theme }) => mine ? theme.portal.button : theme.portal.background}; border-width: ${({ mine }) => mine ? 0 : 1}px; border-color: ${({ theme }) => theme.portal.border};`;
 const BubbleText = styled.Text`color: ${({ mine, theme }) => mine ? '#fff' : theme.portal.text}; font-size: 13px; line-height: 18px;`;
 const BubbleTime = styled.Text`color: ${({ mine, theme }) => mine ? 'rgba(255,255,255,.72)' : theme.portal.subtle}; font-size: 9px; text-align: right; margin-top: 4px;`;
 const Composer = styled.View`flex-direction: row; align-items: flex-end; padding: 9px; border-top-width: 1px; border-top-color: ${({ theme }) => theme.portal.border};`;
@@ -56,7 +56,7 @@ const SearchInput = styled(Input)`
   padding: 0 14px;
   margin-bottom: 10px;
 `;
-const Send = styled.TouchableOpacity`width: 42px; height: 42px; border-radius: 21px; margin-left: 8px; align-items: center; justify-content: center; background-color: ${({ theme }) => theme.portal.primary}; opacity: ${({ disabled }) => disabled ? .5 : 1};`;
+const Send = styled.TouchableOpacity`width: 42px; height: 42px; border-radius: 21px; margin-left: 8px; align-items: center; justify-content: center; background-color: ${({ theme }) => theme.portal.button}; opacity: ${({ disabled }) => disabled ? .5 : 1};`;
 const Empty = styled.View`flex: 1; align-items: center; justify-content: center; padding: 20px;`;
 const EmptyText = styled.Text`color: ${({ theme }) => theme.portal.muted}; text-align: center; font-weight: 800; margin-top: 10px;`;
 

@@ -18,7 +18,7 @@ import { isSystemRootEmail } from '../config/mobileModules';
 const Content = styled.ScrollView`flex: 1;`;
 const Inner = styled.View`padding: 16px 18px 36px;`;
 const Intro = styled.Text`margin: 0 0 14px; font-size: 14px; line-height: 21px; color: ${({ theme }) => theme.portal.muted};`;
-const PrimaryButton = styled.TouchableOpacity`min-height: 48px; flex-direction: row; justify-content: center; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 10px; background-color: ${({ theme }) => theme.portal.primary};`;
+const PrimaryButton = styled.TouchableOpacity`min-height: 48px; flex-direction: row; justify-content: center; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 10px; background-color: ${({ theme }) => theme.portal.button};`;
 const PrimaryButtonText = styled.Text`font-size: 14px; font-weight: 900; color: #fff;`;
 const PopupEditor = styled(PortalCard)`padding: 16px; margin-top: 12px;`;
 const EditorHeader = styled.View`flex-direction: row; align-items: center; gap: 10px;`;
@@ -29,7 +29,7 @@ const IconButton = styled.TouchableOpacity`width: 38px; height: 38px; align-item
 const Label = styled.Text`margin-top: 14px; font-size: 12px; font-weight: 800; color: ${({ theme }) => theme.portal.text};`;
 const Field = styled(TextInput)`min-height: ${({ multiline }) => multiline ? '100px' : '44px'}; margin-top: 7px; padding: 10px 12px; border-radius: 9px; border-width: 1px; border-color: ${({ theme }) => theme.portal.border}; background-color: ${({ theme }) => theme.portal.pageAlt}; color: ${({ theme }) => theme.portal.text}; font-size: 14px; text-align-vertical: top;`;
 const Chips = styled.View`flex-direction: row; flex-wrap: wrap; gap: 8px; margin-top: 8px;`;
-const Chip = styled.TouchableOpacity`min-height: 38px; justify-content: center; padding: 8px 11px; border-radius: 9px; border-width: 1px; border-color: ${({ selected, theme }) => selected ? theme.portal.primary : theme.portal.border}; background-color: ${({ selected, theme }) => selected ? theme.portal.primary : theme.portal.pageAlt};`;
+const Chip = styled.TouchableOpacity`min-height: 38px; justify-content: center; padding: 8px 11px; border-radius: 9px; border-width: 1px; border-color: ${({ selected, theme }) => selected ? theme.portal.primary : theme.portal.border}; background-color: ${({ selected, theme }) => selected ? theme.portal.button : theme.portal.pageAlt};`;
 const ChipText = styled.Text`font-size: 12px; font-weight: 800; color: ${({ selected, theme }) => selected ? '#fff' : theme.portal.text};`;
 const Row = styled.View`flex-direction: row; align-items: center; gap: 10px; margin-top: 14px;`;
 const RowText = styled.Text`flex: 1; font-size: 13px; font-weight: 800; color: ${({ theme }) => theme.portal.text};`;
@@ -42,7 +42,7 @@ const Feedback = styled.Text`margin-top: 12px; font-size: 13px; line-height: 19p
 const Empty = styled(PortalCard)`align-items: center; padding: 22px; margin-top: 14px;`;
 const EmptyText = styled.Text`margin-top: 8px; text-align: center; font-size: 13px; line-height: 20px; color: ${({ theme }) => theme.portal.muted};`;
 const PickerActions = styled.View`flex-direction: row; justify-content: flex-end; gap: 10px; padding: 12px 16px 18px;`;
-const PickerButton = styled.TouchableOpacity`min-height: 42px; justify-content: center; padding: 10px 14px; border-radius: 9px; background-color: ${({ primary, theme }) => primary ? theme.portal.primary : theme.portal.pageAlt};`;
+const PickerButton = styled.TouchableOpacity`min-height: 42px; justify-content: center; padding: 10px 14px; border-radius: 9px; background-color: ${({ primary, theme }) => primary ? theme.portal.button : theme.portal.pageAlt};`;
 const PickerButtonText = styled.Text`font-size: 13px; font-weight: 800; color: ${({ primary, theme }) => primary ? '#fff' : theme.portal.text};`;
 
 const FREQUENCIES = [

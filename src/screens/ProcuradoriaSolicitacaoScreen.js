@@ -130,7 +130,7 @@ const ImagePreview = styled.Image`
 `;
 
 const SubmitButton = styled.TouchableOpacity`
-  background-color: ${({ theme }) => theme.portal.primary};
+  background-color: ${({ theme }) => theme.portal.button};
   padding: 16px;
   border-radius: 12px;
   align-items: center;
@@ -143,7 +143,7 @@ const SubmitButton = styled.TouchableOpacity`
 `;
 
 const SubmitText = styled.Text`
-  color: #fff;
+  color: ${({ theme }) => theme.portal.buttonText};
   font-weight: 700;
   font-size: 16px;
 `;

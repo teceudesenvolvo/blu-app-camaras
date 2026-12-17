@@ -13,8 +13,8 @@ import { uploadFileToStorage } from '../../services/storageService';
 
 const Bar = styled.View`padding: 14px 18px 6px;`;
 const Horizontal = styled(ScrollView).attrs({ horizontal: true, showsHorizontalScrollIndicator: false })`margin-bottom: 8px;`;
-const Chip = styled.TouchableOpacity`padding: 10px 13px; margin-right: 8px; border-radius: 12px; background-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.card}; border-width: 1px; border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};`;
-const ChipText = styled.Text`color: ${({ active, theme }) => active ? '#fff' : theme.portal.text}; font-size: 12px; font-weight: 800;`;
+const Chip = styled.TouchableOpacity`padding: 10px 13px; margin-right: 8px; border-radius: 12px; background-color: ${({ active, theme }) => active ? theme.portal.button : theme.portal.card}; border-width: 1px; border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};`;
+const ChipText = styled.Text`color: ${({ active, theme }) => active ? theme.portal.buttonText : theme.portal.text}; font-size: 12px; font-weight: 800;`;
 const Search = styled(TextInput)`height: 44px; padding: 0 12px; border-radius: 11px; border-width: 1px; border-color: ${({ theme }) => theme.portal.border}; color: ${({ theme }) => theme.portal.text}; background-color: ${({ theme }) => theme.portal.card};`;
 const Card = styled.TouchableOpacity`margin: 6px 18px; padding: 16px; border-radius: 14px; background-color: ${({ theme }) => theme.portal.card}; border-width: 1px; border-color: ${({ theme }) => theme.portal.border};`;
 const Row = styled.View`flex-direction: row; align-items: center;`;
@@ -26,9 +26,9 @@ const Empty = styled.Text`color: ${({ theme }) => theme.portal.muted}; text-alig
 const FormCard = styled(PortalCard)`margin: 18px;`;
 const Label = styled.Text`color: ${({ theme }) => theme.portal.text}; font-size: 13px; font-weight: 800; margin-top: 12px;`;
 const Input = styled(TextInput)`min-height: 44px; margin-top: 7px; padding: 0 12px; border-radius: 10px; border-width: 1px; border-color: ${({ theme }) => theme.portal.border}; color: ${({ theme }) => theme.portal.text}; background-color: ${({ theme }) => theme.portal.pageAlt};`;
-const Action = styled.TouchableOpacity`margin-top: 12px; padding: 13px; border-radius: 11px; align-items: center; background-color: ${({ theme }) => theme.portal.primary};`;
-const ActionText = styled.Text`color: #fff; font-weight: 900;`;
-const FloatingAction = styled.TouchableOpacity`position: absolute; right: 22px; bottom: 26px; z-index: 20; width: 56px; height: 56px; border-radius: 28px; align-items: center; justify-content: center; background-color: ${({ theme }) => theme.portal.primary}; elevation: 12; shadow-color: #000; shadow-opacity: .22; shadow-radius: 7px; shadow-offset: 0px 4px;`;
+const Action = styled.TouchableOpacity`margin-top: 12px; padding: 13px; border-radius: 11px; align-items: center; background-color: ${({ theme }) => theme.portal.button};`;
+const ActionText = styled.Text`color: ${({ theme }) => theme.portal.buttonText}; font-weight: 900;`;
+const FloatingAction = styled.TouchableOpacity`position: absolute; right: 22px; bottom: 26px; z-index: 20; width: 56px; height: 56px; border-radius: 28px; align-items: center; justify-content: center; background-color: ${({ theme }) => theme.portal.button}; elevation: 12; shadow-color: #000; shadow-opacity: .22; shadow-radius: 7px; shadow-offset: 0px 4px;`;
 const Evidence = styled.Image`width: 100%; height: 170px; margin-top: 12px; border-radius: 12px;`;
 const DashboardGrid = styled.View`flex-direction: row; flex-wrap: wrap; justify-content: space-between;`;
 const MetricCard = styled(PortalCard)`width: 48%; margin: 0 0 10px; padding: 14px;`;

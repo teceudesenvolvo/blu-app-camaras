@@ -133,7 +133,7 @@ const MessagesList = styled.FlatList`
 const MessageBubble = styled.View`
   max-width: 82%;
   align-self: ${props => props.isUser ? 'flex-end' : 'flex-start'};
-  background-color: ${({ isUser, theme }) => isUser ? theme.portal.primary : theme.portal.card};
+  background-color: ${({ isUser, theme }) => isUser ? theme.portal.button : theme.portal.card};
   border-width: ${props => props.isUser ? '0' : '1px'};
   border-color: ${({ theme }) => theme.portal.border};
   border-radius: 16px;
@@ -190,7 +190,7 @@ const SendButton = styled.TouchableOpacity`
   align-items: center;
   justify-content: center;
   margin-left: 10px;
-  background-color: ${({ theme }) => theme.portal.primary};
+  background-color: ${({ theme }) => theme.portal.button};
   opacity: ${props => props.disabled ? 0.55 : 1};
 `;
 

@@ -93,7 +93,7 @@ const StatusBadge = styled.View`
 `;
 
 const StatusText = styled.Text`
-  color: #fff;
+  color: ${({ theme }) => theme.portal.buttonText};
   font-weight: bold;
   font-size: 12px;
 `;
@@ -153,7 +153,7 @@ const MessageBubble = styled.View`
   margin-bottom: 10px;
   max-width: 85%;
   align-self: ${props => props.isUser ? 'flex-end' : 'flex-start'};
-  background-color: ${({ isUser, theme }) => isUser ? theme.portal.primary : theme.portal.pageAlt};
+  background-color: ${({ isUser, theme }) => isUser ? theme.portal.button : theme.portal.pageAlt};
   border-width: ${props => props.isUser ? '0' : '1px'};
   border-color: ${({ theme }) => theme.portal.border};
 `;
