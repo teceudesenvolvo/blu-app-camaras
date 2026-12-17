@@ -2,7 +2,7 @@
   "expo": {
     "name": "Câmara Municipal de Paraipaba",
     "slug": "camara-paraipaba-mobile",
-    "version": "2.0.6",
+    "version": "2.0.7",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -17,7 +17,7 @@
     "ios": {
       "supportsTablet": true,
       "deploymentTarget": "16.4",
-      "bundleIdentifier": "com.blutecnoligias.appcamara",
+      "bundleIdentifier": "com.bluappcmparaipaba",
       "infoPlist": {
         "NSCameraUsageDescription": "A Câmara usa a câmera para tirar a selfie de cadastro de visitante e registrar imagens anexadas às demandas.",
         "NSPhotoLibraryUsageDescription": "A Câmara acessa suas fotos somente quando você escolhe imagens para anexar a uma demanda ou solicitação.",

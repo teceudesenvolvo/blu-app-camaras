@@ -20,7 +20,7 @@
   "modules": {},
   "ios": {
     "supportsTablet": true,
-    "bundleIdentifier": "com.blutecnoligias.appcamara",
+    "bundleIdentifier": "com.bluappcmparaipaba",
     "googleServicesFile": "./services/firebase/paraipaba/GoogleService-Info.plist",
     "infoPlist": {
       "NSCameraUsageDescription": "A Câmara usa a câmera para ler QR Codes e anexar imagens às demandas.",

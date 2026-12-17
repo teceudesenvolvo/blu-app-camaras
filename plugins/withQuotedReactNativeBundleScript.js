@@ -30,7 +30,8 @@ module.exports = function withQuotedReactNativeBundleScript(config) {
         resourcesPhaseFound = true;
         const script = String(phase.shellScript || '');
         if (!script.includes('APP_CONFIG_DEST=')) {
-          phase.shellScript = script + APP_CONFIG_COPY_SCRIPT;
+          const hasClosingQuote = script.endsWith('"');
+          phase.shellScript = (hasClosingQuote ? script.slice(0, -1) : script) + APP_CONFIG_COPY_SCRIPT + (hasClosingQuote ? '"' : '');
         }
         phase.alwaysOutOfDate = 1;
         continue;
