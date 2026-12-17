@@ -11,7 +11,8 @@ const lightTheme = {
   accent: configTheme.accent || '#F59E0B',
   page: '#f8fbff',
   pageAlt: '#eef5fb',
-  text: '#1f2937',
+  text: '#64748b',
+  strongText: '#1f2937',
   muted: '#64748b',
   subtle: '#94a3b8',
   border: '#dbe3ee',
@@ -91,7 +92,10 @@ export const applyPortalTheme = (mode, design = {}) => {
       secondary: design.secondaryColor || base.secondary,
       accent: design.accentColor || base.accent,
       page: design.backgroundColor || base.page,
-      text: design.textColor || base.text,
+      text: design.textColor || design.mutedTextColor || base.text,
+      strongText: design.strongTextColor || base.strongText,
+      muted: design.mutedTextColor || design.textColor || base.muted,
+      subtle: design.mutedTextColor || design.textColor || base.subtle,
     } : {}),
   });
   Object.assign(portalGradients, mode === 'dark' ? darkGradients : lightGradients);

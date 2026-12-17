@@ -1,7 +1,8 @@
 {
   "name": "Câmara Municipal de Paraipaba",
-  "slug": "camara-paraipaba-mobile",
+  "slug": "cm-paraipaba",
   "flavorId": "paraipaba",
+  "easProjectId": "a4515ae1-c9e6-4aa1-a5f9-ae420ea3d93c",
   "theme": {
     "primary": "#075985",
     "secondary": "#0ea5e9",

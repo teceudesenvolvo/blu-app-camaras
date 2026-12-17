@@ -43,7 +43,7 @@ const ServiceInfo = styled.View`
 const ServiceText = styled.Text`
   font-size: 15px;
   font-weight: 900;
-  color: ${({ theme }) => theme.portal.text};
+  color: ${({ theme }) => theme.portal.strongText || theme.portal.text};
 `;
 
 const ServiceDesc = styled.Text`
