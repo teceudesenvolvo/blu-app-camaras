@@ -1,8 +1,9 @@
 import chamberConfig from '../config';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { collection, doc, onSnapshot, query, where } from 'firebase/firestore';
-import { useContext, useEffect, useMemo, useState } from 'react';
-import { Alert } from 'react-native';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Animated, Easing } from 'react-native';
 import styled from 'styled-components/native';
 import { firestore } from '../../services/firebaseConfig';
 import {
@@ -12,6 +13,7 @@ import {
 import { AuthContext } from '../context/AuthContext';
 import { useThemePreference } from '../context/ThemePreferenceContext';
 import { portalTheme } from '../styles/portalTheme';
+import { getProfileCompletion, getProfileLevel } from '../utils/profileLevel';
 
 const flavorId = chamberConfig.flavorId;
 
@@ -26,139 +28,242 @@ const Content = styled.ScrollView.attrs({
   flex: 1;
 `;
 
-const HeaderActions = styled.View`
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 2;
-`;
-
-const HeaderButton = styled.TouchableOpacity`
-  min-height: 38px;
-  padding: 0 13px;
-  border-radius: 999px;
-  background-color: ${({ theme }) => theme.portal.card};
-  border-width: 1px;
-  border-color: ${({ theme }) => theme.portal.border};
-  align-items: center;
-  justify-content: center;
-  margin-left: 8px;
-`;
-
-const HeaderButtonText = styled.Text`
-  color: ${({ theme }) => theme.portal.danger};
-  font-size: 13px;
-  font-weight: 900;
-`;
-
 const ProfileCard = styled(PortalCard)`
   margin: 18px 18px 14px;
   position: relative;
-  align-items: center;
+  padding: 0;
+  overflow: hidden;
 `;
 
+const FlipButton = styled.TouchableOpacity`
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  border-radius: 19px;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(7, 34, 54, 0.48);
+  border-width: 1px;
+  border-color: rgba(255,255,255,0.28);
+`;
+
+const FlipFace = styled(Animated.View)`
+  position: relative;
+`;
+
+const IdentityGradient = styled(LinearGradient).attrs(({ theme }) => ({
+  colors: theme.mode === 'dark' ? ['#0876bd', '#062b46'] : ['#0876bd', '#03416f', '#06283e'],
+  start: { x: 0, y: 0 }, end: { x: 1, y: 1 },
+}))`
+  padding: 20px 20px 14px;
+`;
+const IdentityTop = styled.View`flex-direction: row; align-items: center; justify-content: space-between; padding-right: 48px;`;
+const IdentityBody = styled.View`flex-direction: row; align-items: flex-end; justify-content: space-between; margin-top: 24px;`;
+const IdentityDetails = styled.View`flex: 1; padding-right: 10px;`;
+const IdentityLabel = styled.Text`color: rgba(255,255,255,0.66); font-size: 10px; font-weight: 800; letter-spacing: 1px; margin-top: 12px;`;
+const IdentityValue = styled.Text`color: #ffffff; font-size: 13px; font-weight: 700; margin-top: 3px;`;
+
 const AvatarButton = styled.TouchableOpacity`
-  margin-top: 8px;
-  margin-bottom: 12px;
+  margin-left: 8px;
 `;
 
 const AvatarBox = styled.View`
-  width: 108px;
-  height: 108px;
-  border-radius: 54px;
-  border-width: 4px;
-  border-color: ${({ theme }) => theme.portal.card};
-  background-color: ${({ theme }) => theme.portal.card};
+  width: 96px;
+  height: 112px;
+  border-radius: 14px;
+  border-width: 2px;
+  border-color: rgba(255,255,255,0.72);
+  background-color: rgba(255,255,255,0.16);
   justify-content: center;
   align-items: center;
-  shadow-color: #0f172a;
-  shadow-offset: 0px 10px;
-  shadow-opacity: 0.18;
-  shadow-radius: 18px;
-  elevation: 6;
+  overflow: hidden;
 `;
 
 const AvatarImage = styled.Image`
-  width: 96px;
-  height: 96px;
-  border-radius: 48px;
+  width: 92px;
+  height: 108px;
+  border-radius: 12px;
 `;
 
 const AvatarPlaceholder = styled.View`
-  width: 96px;
-  height: 96px;
-  border-radius: 48px;
-  background-color: ${({ theme }) => theme.portal.pageAlt};
+  width: 92px;
+  height: 108px;
+  border-radius: 12px;
+  background-color: rgba(255,255,255,0.14);
   align-items: center;
   justify-content: center;
 `;
 
 const EditIconCircle = styled.View`
   position: absolute;
-  bottom: 2px;
-  right: 2px;
-  width: 32px;
-  height: 32px;
-  border-radius: 16px;
+  bottom: -6px;
+  right: -6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
   background-color: ${({ theme }) => theme.portal.secondary};
   justify-content: center;
   align-items: center;
   border-width: 2px;
-  border-color: ${({ theme }) => theme.portal.card};
+  border-color: #ffffff;
 `;
 
 const ProfileName = styled.Text`
-  font-size: 23px;
+  font-size: 20px;
   font-weight: 900;
-  color: ${({ theme }) => theme.portal.text};
-  text-align: center;
+  color: #ffffff;
 `;
 
 const ProfileEmail = styled.Text`
   margin-top: 4px;
-  color: ${({ theme }) => theme.portal.muted};
+  color: rgba(255,255,255,0.78);
   font-size: 13px;
   font-weight: 700;
-  text-align: center;
 `;
 
 const RolePill = styled.View`
-  margin-top: 10px;
+  margin-top: 5px;
   padding: 7px 12px;
   border-radius: 999px;
-  background-color: rgba(2, 90, 161, 0.09);
+  background-color: rgba(255,255,255,0.16);
 `;
 
 const RoleText = styled.Text`
-  color: ${({ theme }) => theme.portal.primary};
+  color: #ffffff;
   font-size: 12px;
   font-weight: 900;
+`;
+
+const LevelPanel = styled.View`
+  width: 100%;
+`;
+
+const LevelSummary = styled.View`
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+`;
+
+const LevelBadge = styled.View`
+  flex-direction: row;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background-color: rgba(255,255,255,0.14);
+  border-width: 1px;
+  border-color: ${({ color }) => color};
+`;
+
+const LevelText = styled.Text`
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+  margin-left: 5px;
+`;
+
+const CompletionText = styled.Text`
+  color: rgba(255,255,255,0.82);
+  font-size: 11px;
+  font-weight: 800;
+  margin-left: 12px;
+`;
+
+const CompletionTrack = styled.View`
+  height: 5px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: rgba(255,255,255,0.2);
+`;
+
+const CompletionFill = styled.View`
+  width: ${({ completion }) => `${completion}%`};
+  height: 100%;
+  border-radius: 999px;
+  background-color: ${({ color }) => color};
 `;
 
 const StatsRow = styled.View`
   flex-direction: row;
   width: 100%;
-  margin-top: 18px;
-  gap: 8px;
+  margin-top: 16px;
+  gap: 6px;
+`;
+
+const BackFace = styled(Animated.View)`
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  min-height: 100%;
+  backface-visibility: hidden;
+`;
+
+const BackGradient = styled(LinearGradient).attrs(({ theme }) => ({
+  colors: theme.mode === 'dark' ? ['#0876bd', '#062b46'] : ['#0876bd', '#03416f', '#06283e'],
+  start: { x: 0, y: 0 }, end: { x: 1, y: 1 },
+}))`
+  min-height: 100%;
+  padding: 20px;
+  border-radius: 16px;
+`;
+
+const BackTitle = styled.Text`
+  margin-bottom: 14px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 900;
+`;
+
+const BackGrid = styled.View`
+  flex-direction: row;
+  flex-wrap: wrap;
+`;
+
+const BackField = styled.View`
+  width: ${({ wide }) => wide ? '100%' : '50%'};
+  padding: 8px 0;
+  border-bottom-width: 1px;
+  border-bottom-color: rgba(255,255,255,0.18);
+`;
+
+const BackLabel = styled.Text`
+  color: rgba(255,255,255,0.66);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+`;
+
+const BackValue = styled.Text`
+  margin-top: 3px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
 `;
 
 const StatBox = styled.TouchableOpacity`
   flex: 1;
   align-items: center;
-  padding: 12px 6px;
-  border-radius: 14px;
-  background-color: ${({ theme }) => theme.portal.page};
+  padding: 8px 3px;
+  border-radius: 11px;
+  background-color: rgba(255,255,255,0.14);
+  border-width: 1px;
+  border-color: rgba(255,255,255,0.18);
 `;
 
 const StatNumber = styled.Text`
-  color: ${({ theme }) => theme.portal.text};
-  font-size: 20px;
+  color: #ffffff;
+  font-size: 16px;
   font-weight: 900;
 `;
 
 const StatLabel = styled.Text`
-  color: ${({ theme }) => theme.portal.muted};
-  font-size: 11px;
+  color: rgba(255,255,255,0.82);
+  font-size: 9px;
   font-weight: 800;
   margin-top: 3px;
   text-align: center;
@@ -368,6 +473,13 @@ function formatDate(value) {
   return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(timestamp));
 }
 
+function formatBirthDate(value) {
+  if (!value) return 'Não informada';
+  const text = String(value);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return `${text.slice(8, 10)}/${text.slice(5, 7)}/${text.slice(0, 4)}`;
+  return text;
+}
+
 function getStatusInfo(status) {
   switch (status) {
     case 'Concluído':
@@ -405,6 +517,18 @@ export default function PerfilScreen({ navigation }) {
   const [userData, setUserData] = useState(null);
   const [form, setForm] = useState({});
   const [requests, setRequests] = useState([]);
+  const [showBack, setShowBack] = useState(false);
+  const flipValue = useRef(new Animated.Value(0)).current;
+  const profileCompletion = getProfileCompletion({
+    ...userData,
+    name: userData?.name || user?.displayName,
+    avatarUrl: getAvatarUri(form, userData),
+  }, user?.email);
+  const profileLevel = getProfileLevel(profileCompletion);
+  const frontRotation = flipValue.interpolate({ inputRange: [0, 0.5, 1], outputRange: ['0deg', '90deg', '90deg'] });
+  const backRotation = flipValue.interpolate({ inputRange: [0, 0.5, 1], outputRange: ['-90deg', '-90deg', '0deg'] });
+  const frontOpacity = flipValue.interpolate({ inputRange: [0, 0.48, 0.5], outputRange: [1, 1, 0] });
+  const backOpacity = flipValue.interpolate({ inputRange: [0, 0.5, 0.52, 1], outputRange: [0, 0, 1, 1] });
 
   useEffect(() => {
     if (!user) return undefined;
@@ -491,6 +615,17 @@ export default function PerfilScreen({ navigation }) {
     ]);
   };
 
+  const flipProfileCard = () => {
+    const nextShowBack = !showBack;
+    setShowBack(nextShowBack);
+    Animated.timing(flipValue, {
+      toValue: nextShowBack ? 1 : 0,
+      duration: 700,
+      easing: Easing.inOut(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
+  };
+
   const openRequest = (item) => {
     let destination = 'BalcaoDetalhe';
     if (item.originCollection === 'ouvidoria') destination = 'OuvidoriaDetalhe';
@@ -507,55 +642,104 @@ export default function PerfilScreen({ navigation }) {
     <Container>
       <Content contentContainerStyle={{ paddingBottom: 140 }}>
         <ProfileCard>
-          <HeaderActions>
-            <HeaderButton
-              onPress={handleLogout}
-              accessibilityRole="button"
-              accessibilityLabel="Sair da conta"
-            >
-              <Ionicons name="log-out-outline" size={17} color={portalTheme.danger} />
-              <HeaderButtonText>Sair</HeaderButtonText>
-            </HeaderButton>
-          </HeaderActions>
-          <AvatarButton activeOpacity={0.75} onPress={() => navigation.navigate('PerfilDadosPessoais')}>
-            <AvatarBox>
-              {avatarUri ? (
-                <AvatarImage source={{ uri: avatarUri }} />
-              ) : (
-                <AvatarPlaceholder>
-                  <Ionicons name="person" size={48} color="#94a3b8" />
-                </AvatarPlaceholder>
-              )}
-            </AvatarBox>
-          <EditIconCircle>
-            <MaterialCommunityIcons name="account-edit-outline" size={17} color="#fff" />
-          </EditIconCircle>
-        </AvatarButton>
-
-        <ProfileName>{userData?.name || user?.displayName || 'Usuário'}</ProfileName>
-        <ProfileEmail>{user?.email || userData?.email || 'Email não informado'}</ProfileEmail>
-        <RolePill>
-          <RoleText>{form.tipo || userData?.tipo || 'Cidadão'}</RoleText>
-        </RolePill>
-
-        <StatsRow>
-          <StatBox onPress={() => navigation.navigate('MeusAtendimentos', { source: 'balcao-cidadao' })}>
-            <StatNumber>{stats.balcao}</StatNumber>
-            <StatLabel>Balcão</StatLabel>
-          </StatBox>
-          <StatBox onPress={() => navigation.navigate('MeusAtendimentos', { source: 'ouvidoria' })}>
-            <StatNumber>{stats.ouvidoria}</StatNumber>
-            <StatLabel>Ouvidoria</StatLabel>
-          </StatBox>
-          <StatBox onPress={() => navigation.navigate('MeusAtendimentos', { source: 'procuradoria-mulher' })}>
-            <StatNumber>{stats.procuradoria}</StatNumber>
-            <StatLabel>Mulher</StatLabel>
-          </StatBox>
-          <StatBox>
-            <StatNumber>{stats.total}</StatNumber>
-            <StatLabel>Total</StatLabel>
-          </StatBox>
-        </StatsRow>
+          <FlipButton
+            onPress={flipProfileCard}
+            activeOpacity={0.78}
+            accessibilityRole="button"
+            accessibilityLabel={showBack ? 'Voltar ao cartão principal' : 'Ver mais dados pessoais'}
+          >
+            <Ionicons name="return-up-back-outline" size={21} color="#ffffff" />
+          </FlipButton>
+          <FlipFace style={{ opacity: frontOpacity, transform: [{ perspective: 1000 }, { rotateY: frontRotation }] }}>
+            <IdentityGradient>
+              <IdentityTop>
+                <LevelPanel>
+                  <LevelSummary>
+                    <LevelBadge color={profileLevel.color}>
+                      <MaterialCommunityIcons name={profileLevel.icon} size={14} color={profileLevel.color} />
+                      <LevelText>Nível {profileLevel.name}</LevelText>
+                    </LevelBadge>
+                    <CompletionText>{profileCompletion}% preenchido</CompletionText>
+                  </LevelSummary>
+                  <CompletionTrack>
+                    <CompletionFill completion={profileCompletion} color={profileLevel.color} />
+                  </CompletionTrack>
+                </LevelPanel>
+              </IdentityTop>
+              <IdentityBody>
+                <IdentityDetails>
+                  <ProfileName numberOfLines={2}>{userData?.name || user?.displayName || 'Usuário'}</ProfileName>
+                  <ProfileEmail numberOfLines={1}>{user?.email || userData?.email || 'Email não informado'}</ProfileEmail>
+                  <IdentityLabel>CPF</IdentityLabel>
+                  <IdentityValue>{userData?.cpf || 'Não informado'}</IdentityValue>
+                  <RolePill><RoleText>{form.tipo || userData?.tipo || 'Cidadão'}</RoleText></RolePill>
+                </IdentityDetails>
+                <AvatarButton activeOpacity={0.75} onPress={() => navigation.navigate('PerfilDadosPessoais')}>
+                  <AvatarBox>
+                    {avatarUri ? <AvatarImage source={{ uri: avatarUri }} /> : (
+                      <AvatarPlaceholder><Ionicons name="person" size={42} color="rgba(255,255,255,0.85)" /></AvatarPlaceholder>
+                    )}
+                  </AvatarBox>
+                  <EditIconCircle><MaterialCommunityIcons name="account-edit-outline" size={17} color="#fff" /></EditIconCircle>
+                </AvatarButton>
+              </IdentityBody>
+              <StatsRow>
+                <StatBox onPress={() => navigation.navigate('MeusAtendimentos', { source: 'balcao-cidadao' })}>
+                  <StatNumber>{stats.balcao}</StatNumber>
+                  <StatLabel>Balcão</StatLabel>
+                </StatBox>
+                <StatBox onPress={() => navigation.navigate('MeusAtendimentos', { source: 'ouvidoria' })}>
+                  <StatNumber>{stats.ouvidoria}</StatNumber>
+                  <StatLabel>Ouvidoria</StatLabel>
+                </StatBox>
+                <StatBox onPress={() => navigation.navigate('MeusAtendimentos', { source: 'procuradoria-mulher' })}>
+                  <StatNumber>{stats.procuradoria}</StatNumber>
+                  <StatLabel>Mulher</StatLabel>
+                </StatBox>
+                <StatBox>
+                  <StatNumber>{stats.total}</StatNumber>
+                  <StatLabel>Total</StatLabel>
+                </StatBox>
+              </StatsRow>
+            </IdentityGradient>
+          </FlipFace>
+          <BackFace style={{ opacity: backOpacity, transform: [{ perspective: 1000 }, { rotateY: backRotation }] }}>
+            <BackGradient>
+              <BackTitle>Mais dados pessoais</BackTitle>
+              <BackGrid>
+                <BackField>
+                  <BackLabel>Telefone</BackLabel>
+                  <BackValue>{userData?.phone || userData?.telefone || 'Não informado'}</BackValue>
+                </BackField>
+                <BackField>
+                  <BackLabel>Data de nascimento</BackLabel>
+                  <BackValue>{formatBirthDate(userData?.dataNascimento)}</BackValue>
+                </BackField>
+                <BackField>
+                  <BackLabel>Estado civil</BackLabel>
+                  <BackValue>{userData?.estadoCivil || 'Não informado'}</BackValue>
+                </BackField>
+                <BackField>
+                  <BackLabel>Sexo</BackLabel>
+                  <BackValue>{userData?.sexo || 'Não informado'}</BackValue>
+                </BackField>
+                <BackField wide>
+                  <BackLabel>Endereço</BackLabel>
+                  <BackValue>
+                    {[userData?.address || userData?.endereco, userData?.numero, userData?.complemento]
+                      .filter(Boolean).join(', ') || 'Não informado'}
+                  </BackValue>
+                </BackField>
+                <BackField wide>
+                  <BackLabel>Localidade</BackLabel>
+                  <BackValue>
+                    {[userData?.neighborhood || userData?.bairro, userData?.city, userData?.state || userData?.uf, userData?.cep]
+                      .filter(Boolean).join(' · ') || 'Não informada'}
+                  </BackValue>
+                </BackField>
+              </BackGrid>
+            </BackGradient>
+          </BackFace>
         </ProfileCard>
 
         <Section>
@@ -591,6 +775,17 @@ export default function PerfilScreen({ navigation }) {
                 <ProfileActionTextGroup>
                   <ProfileActionTitle>Segurança</ProfileActionTitle>
                   <ProfileActionSubtitle>Senha e atividades de login</ProfileActionSubtitle>
+                </ProfileActionTextGroup>
+                <Ionicons name="chevron-forward" size={20} color={portalTheme.muted} />
+              </ProfileAction>
+
+              <ProfileAction activeOpacity={0.78} onPress={handleLogout} accessibilityRole="button" accessibilityLabel="Sair da conta">
+                <ProfileActionIcon bg="rgba(220, 38, 38, 0.1)">
+                  <Ionicons name="log-out-outline" size={19} color={portalTheme.danger} />
+                </ProfileActionIcon>
+                <ProfileActionTextGroup>
+                  <ProfileActionTitle>Sair da conta</ProfileActionTitle>
+                  <ProfileActionSubtitle>Encerrar sessão neste dispositivo</ProfileActionSubtitle>
                 </ProfileActionTextGroup>
                 <Ionicons name="chevron-forward" size={20} color={portalTheme.muted} />
               </ProfileAction>

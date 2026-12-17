@@ -2,30 +2,58 @@ import { doc, onSnapshot } from 'firebase/firestore';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { firestore } from '../../services/firebaseConfig';
 import { DEFAULT_MODULE_SETTINGS } from '../config/mobileModules';
+import chamberConfig from '../config';
 
 const SystemControlContext = createContext(null);
 
-const mergeSettings = (current, data = {}) => ({
-  ...current,
-  ...data,
-  tenant: { ...current.tenant, ...(data.tenant || {}) },
-  design: { ...current.design, ...(data.design || {}) },
-  branding: { ...current.branding, ...(data.branding || {}) },
-  integrations: { ...current.integrations, ...(data.integrations || {}) },
-  apiFeatures: { ...current.apiFeatures, ...(data.apiFeatures || {}) },
-  modules: Object.fromEntries(
-    Object.keys({ ...DEFAULT_MODULE_SETTINGS, ...(data.modules || {}) }).map(id => [
-      id,
-      { ...(DEFAULT_MODULE_SETTINGS[id] || {}), ...(data.modules?.[id] || {}) },
-    ]),
-  ),
-});
+const matchesActiveTenant = (tenant = {}) => {
+  const identity = [tenant.name, tenant.shortName, tenant.city, tenant.slug, tenant.cityId, tenant.flavorId]
+    .filter(value => typeof value === 'string')
+    .join(' ')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  const tenantTerms = [chamberConfig.cityId, chamberConfig.municipality]
+    .filter(Boolean)
+    .map(value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
+
+  return Boolean(identity && tenantTerms.some(term => identity.includes(term)));
+};
+
+const mergeSettings = (current, data = {}) => {
+  const remoteTenant = data.tenant || {};
+  const remoteTenantMatches = matchesActiveTenant(remoteTenant);
+  return {
+    ...current,
+    ...data,
+    tenant: remoteTenantMatches ? { ...current.tenant, ...remoteTenant } : current.tenant,
+    design: remoteTenantMatches ? { ...current.design, ...(data.design || {}) } : current.design,
+    branding: remoteTenantMatches ? { ...current.branding, ...(data.branding || {}) } : current.branding,
+    integrations: { ...current.integrations, ...(data.integrations || {}) },
+    externalApis: Array.isArray(data.externalApis) ? data.externalApis : current.externalApis || [],
+    apiFeatures: { ...current.apiFeatures, ...(data.apiFeatures || {}) },
+    modules: Object.fromEntries(
+      Object.keys({ ...DEFAULT_MODULE_SETTINGS, ...(data.modules || {}) }).map(id => [
+        id,
+        { ...(DEFAULT_MODULE_SETTINGS[id] || {}), ...(data.modules?.[id] || {}) },
+      ]),
+    ),
+  };
+};
 
 const defaults = {
   appBottomBarModules: ['servicos', 'licitacoes', 'mensagens'],
-  tenant: { name: '', shortName: '', city: '', state: '', phone: '', email: '', website: '' },
+  tenant: {
+    name: chamberConfig.institutionName,
+    shortName: chamberConfig.cityName,
+    city: chamberConfig.municipality,
+    state: chamberConfig.state,
+    phone: '', email: '', website: '',
+  },
   design: {
-    primaryColor: '#025AA1', secondaryColor: '#0284C7', accentColor: '#F59E0B', backgroundColor: '#F3F8FE', textColor: '#10233F',
+    primaryColor: chamberConfig.primaryColor || '#025AA1',
+    secondaryColor: chamberConfig.secondaryColor || '#0284C7',
+    accentColor: '#F59E0B', backgroundColor: '#F3F8FE', textColor: '#10233F',
     darkBackgroundColor: '#071827', darkSurfaceColor: '#133450', darkRaisedSurfaceColor: '#143957',
     darkTextColor: '#E8F2FB', darkStrongTextColor: '#F4F9FD', darkMutedTextColor: '#B9CEE0',
     darkBorderColor: '#315D7D', darkInputBackgroundColor: '#102F49', darkPrimaryColor: '#42A9D5', darkAccentColor: '#FBBF24',
@@ -36,7 +64,10 @@ const defaults = {
     functionsBaseUrl: '',
     publicApiUrl: '',
     youtubeApiUrl: '',
-    legislativeApi: { enabled: false, url: '', fields: {} },
+    legislativeApi: { enabled: false, url: '', responsePath: '', fields: {
+      id: 'id', name: 'nome', cargo: 'nome_parlamentar',
+      party: 'partido.sigla', photo: 'foto', email: 'email', userId: 'userId',
+    } },
     procurementApi: {
       enabled: false,
       provider: 'PNCP',
@@ -46,7 +77,7 @@ const defaults = {
       fields: {},
     },
   },
-  apiFeatures: {}, modules: DEFAULT_MODULE_SETTINGS, appHomeModules: [],
+  apiFeatures: {}, externalApis: [], modules: DEFAULT_MODULE_SETTINGS, appHomeModules: [],
 };
 
 export function SystemControlProvider({ children }) {

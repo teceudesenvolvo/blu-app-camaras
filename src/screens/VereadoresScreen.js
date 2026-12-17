@@ -1,4 +1,5 @@
 import chamberConfig from '../config';
+import { chamberLogo } from '../config/branding';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -13,6 +14,7 @@ import { firestore, storage } from '../../services/firebaseConfig';
 import { goBackOrHome } from '../components/PortalScaffold';
 import { useMobileModules } from '../context/MobileModulesContext';
 import { useSystemControl } from '../context/SystemControlContext';
+import { fetchExternalIntegration, fetchExternalTargetRecords } from '../utils/externalApiAdapter';
 
 const flavorId = chamberConfig.flavorId;
 const genericBiographies = [
@@ -173,7 +175,7 @@ const BiographyText = styled.Text`
 `;
 
 const getAvatarSource = (source) => {
-  if (!source) return require('../../assets/logo.png');
+  if (!source) return chamberLogo;
   if (typeof source === 'string') {
     return { uri: source };
   }
@@ -223,8 +225,47 @@ export default function VereadoresScreen({ navigation }) {
   };
 
   useEffect(() => {
+    let active = true;
     const fetchVereadores = async () => {
       try {
+        const legislativeApi = settings?.integrations?.legislativeApi;
+        if (legislativeApi?.enabled && legislativeApi.url) {
+          const fields = legislativeApi.fields || {};
+          const mappings = ['id', 'userId', 'name', 'cargo', 'party', 'photo', 'email', 'summary', 'materias', 'comissoes']
+            .map(targetField => ({ targetField, sourceField: fields[targetField] || '', type: 'string' }));
+          const result = await fetchExternalIntegration({
+            target: 'legislativeApi', url: legislativeApi.url,
+            responsePath: legislativeApi.responsePath, mappings,
+          });
+          const records = result.map((item, index) => ({
+            ...item,
+            id: item.id || `legislative-${index}`,
+            name: item.name || '',
+            cargo: item.cargo || 'Vereador(a)',
+            partido: item.party || '',
+            avatarUrl: item.photo || '',
+            resolvedAvatarUrl: item.photo || '',
+            biografia: item.summary || '',
+            legislativeData: item,
+            external: true,
+          })).filter(item => item.name);
+          if (records.length) {
+            if (active) { setVereadores(records); setSelectedId(records[0]?.id || null); }
+            return;
+          }
+        }
+        const external = await fetchExternalTargetRecords(settings.externalApis, 'vereadores');
+        if (external?.length) {
+          const records = external.map((item, index) => ({
+            ...item, id: item.id || `external-${index}`,
+            name: item.name || item.nome || item.nomeParlamentar || '',
+            cargo: item.cargo || item.nomeParlamentar || item.tipo || 'Vereador(a)',
+            avatarUrl: item.avatarUrl || item.foto || item.photo || '',
+            resolvedAvatarUrl: item.avatarUrl || item.foto || item.photo || '',
+          })).filter(item => item.name);
+          if (active) { setVereadores(records); setSelectedId(records[0]?.id || null); }
+          return;
+        }
         console.log('📱 Buscando vereadores do Firestore...');
         const vereadoresRef = collection(firestore, 'vereadores');
 
@@ -247,8 +288,7 @@ export default function VereadoresScreen({ navigation }) {
             .filter((item) => item.flavorId === flavorId || !item.flavorId)
             .sort((a, b) => (a.name || '').localeCompare(b.name || '')); // Ordenação local
 
-          setVereadores(sortedData);
-          setSelectedId(sortedData[0]?.id);
+          if (active) { setVereadores(sortedData); setSelectedId(sortedData[0]?.id); }
         } else {
           throw new Error('No database data');
         }
@@ -266,15 +306,15 @@ export default function VereadoresScreen({ navigation }) {
           { id: '2', name: 'DR. CLEBER', cargo: 'VEREADOR', dataNascimento: '1980-01-01', partido: 'PT', avatarBase64: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200', biografia: '' }
         ];
 
-        setVereadores(fallback);
-        setSelectedId(fallback[0].id);
+        if (active) { setVereadores(fallback); setSelectedId(fallback[0].id); }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchVereadores();
-  }, []);
+    return () => { active = false; };
+  }, [settings.externalApis, settings?.integrations?.legislativeApi]);
 
   useEffect(() => {
     if (!selectedVereador?.id) return undefined;
@@ -294,17 +334,22 @@ export default function VereadoresScreen({ navigation }) {
       return undefined;
     }
     let active = true;
-    fetch(api.url)
-      .then(response => { if (!response.ok) throw new Error(`API legislativa HTTP ${response.status}`); return response.json(); })
-      .then(payload => {
-        const rows = Array.isArray(payload) ? payload : (payload.data || payload.results || payload.items || []);
-        const field = api.fields?.id || 'id';
-        const current = rows.find(row => String(row[field] || row.id) === String(selectedVereador.id));
+    if (selectedVereador.external && selectedVereador.legislativeData) {
+      setLegislativeData(selectedVereador.legislativeData);
+      return undefined;
+    }
+    const fields = api.fields || {};
+    const mappings = ['id', 'summary', 'materias', 'comissoes']
+      .map(targetField => ({ targetField, sourceField: fields[targetField] || '', type: 'string' }));
+    fetchExternalIntegration({ target: 'legislativeApi', url: api.url,
+      responsePath: api.responsePath, mappings })
+      .then(rows => {
+        const current = rows.find(row => String(row.id || '') === String(selectedVereador.id));
         if (active) setLegislativeData(current || null);
       })
       .catch(failure => { console.warn('Falha ao carregar dados legislativos públicos:', failure.message); if (active) setLegislativeData(null); });
     return () => { active = false; };
-  }, [canUse, selectedVereador?.id, settings?.integrations?.legislativeApi]);
+  }, [canUse, selectedVereador, settings?.integrations?.legislativeApi]);
 
   return (
     <Container>

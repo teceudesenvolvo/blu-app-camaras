@@ -11,6 +11,7 @@ import {
 } from '../components/PortalScaffold';
 import { portalGradients, portalTheme } from '../styles/portalTheme';
 import { useSystemControl } from '../context/SystemControlContext';
+import { fetchExternalTargetRecords } from '../utils/externalApiAdapter';
 import {
   buildTvPlayerUrl as buildPlayerUrl,
   fetchEndpointTvVideos,
@@ -254,16 +255,22 @@ export default function TvCamaraScreen({ navigation, route }) {
         setVideosLoading(true);
         setVideosError(false);
 
-        const [endpointResult, manualResult] = await Promise.allSettled([
+        const [endpointResult, manualResult, externalResult] = await Promise.allSettled([
           fetchEndpointTvVideos(videosEndpoint),
           fetchManualTvVideos(),
+          fetchExternalTargetRecords(settings.externalApis, 'tv-camara-playlist'),
         ]);
         if (endpointResult.status === 'rejected' && manualResult.status === 'rejected') {
           throw endpointResult.reason;
         }
         const endpointVideos = endpointResult.status === 'fulfilled' ? endpointResult.value.videos : [];
         const manualVideos = manualResult.status === 'fulfilled' ? manualResult.value : [];
-        const orderedVideos = mergeTvVideos(manualVideos, endpointVideos);
+        const externalVideos = externalResult.status === 'fulfilled' ? (externalResult.value || []).map((video, index) => {
+          const rawId = String(video.videoId || video.youtubeUrl || video.url || video.link || '');
+          const videoId = /^[a-zA-Z0-9_-]{11}$/.test(rawId) ? rawId : rawId.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/)?.[1] || '';
+          return { ...video, id: video.id || `external-${index}`, videoId, title: video.title || video.titulo || 'Vídeo da Câmara', description: video.description || video.descricao || '', publishedAt: video.publishedAt || video.createdAt || null };
+        }).filter(video => video.videoId && video.active !== false && video.ativo !== false) : [];
+        const orderedVideos = mergeTvVideos(manualVideos, endpointVideos, externalVideos);
 
         if (!mounted) return;
 
@@ -293,7 +300,7 @@ export default function TvCamaraScreen({ navigation, route }) {
     return () => {
       mounted = false;
     };
-  }, [requestedVideoId, videosEndpoint]);
+  }, [requestedVideoId, videosEndpoint, settings.externalApis]);
 
   const handleSelectVideo = (video) => {
     setLoading(true);

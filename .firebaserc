@@ -1,5 +1,7 @@
 {
   "projects": {
-    "default": "cm-aracoiaba"
+    "default": "blu-app-camara",
+    "paraipaba": "blu-app-camara",
+    "aracoiaba": "cm-aracoiaba"
   }
 }

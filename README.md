@@ -1,6 +1,6 @@
-# App Câmara de Araçoiaba
+# Blu App Câmaras
 
-Aplicativo white-label para Câmaras Municipais. O código de telas e serviços é compartilhado; cada clone possui identidade visual, Firebase, aplicativos nativos, projeto EAS e publicação próprios.
+Aplicativo matriz para Câmaras Municipais. O código de telas e serviços é compartilhado; cada tenant mantém identidade visual, Firebase e aplicativos nativos próprios.
 
 ## Pré-requisitos
 
@@ -14,9 +14,9 @@ Aplicativo white-label para Câmaras Municipais. O código de telas e serviços 
 
 ## Configuração pendente para builds de loja
 
-Os dados enviados configuram o Firebase Web. Para builds nativos e publicação, este clone ainda precisa dos arquivos `GoogleService-Info.plist` e `google-services.json` registrados para o bundle/package de Araçoiaba, além de um `easProjectId` próprio. O logo, ícone e splash atuais ainda são os assets herdados do matriz e devem ser substituídos pela identidade visual oficial antes de publicar. As credenciais de App Store Connect e Google Play também precisam ser cadastradas nas contas da Câmara.
+Para builds nativos e publicação, cada tenant precisa de arquivos Firebase e identificadores nativos correspondentes, além de um `easProjectId` configurado. Confira os arquivos registrados no `config.json` do tenant antes de publicar.
 
-## Como clonar
+## Instalação local
 
 ```sh
 git clone <url-do-repositorio> blu-app-<slug>
@@ -25,21 +25,21 @@ npm install
 cp .env.example .env
 ```
 
-O fluxo normal não exige `CAMARA=...`. Quando existe apenas um diretório em `flavors/` com `config.json`, ele é selecionado automaticamente. `CAMARA` continua disponível somente como override técnico para testes com mais de um flavor.
+O `.env` seleciona Paraipaba por padrão. Para abrir outro tenant, defina `CAMARA=<slug>` antes de iniciar o Expo. As variáveis Firebase do `.env` só são aplicadas quando o project ID corresponde ao tenant selecionado.
 
 ## Configuração do tenant
 
-1. Este clone usa `flavors/aracoiaba` e o projeto Firebase `cm-aracoiaba`.
+1. Paraipaba usa `flavors/paraipaba` e o projeto Firebase `blu-app-camara`; Araçoiaba continua disponível como tenant em `flavors/aracoiaba`.
 2. Edite `flavors/<slug>/config.json` com nome, município, UF, módulos, cores, assets, identificadores nativos e projeto EAS.
-3. Remova o flavor de exemplo ou mantenha somente um `config.json` no clone. O slug do diretório deve ser igual a `flavorId`.
+3. Cada diretório de tenant deve ter `config.json` e o slug deve ser igual a `flavorId`.
 4. Substitua os assets referenciados no JSON pela identidade visual oficial da Câmara.
-5. Confirme/registre o Bundle Identifier e o package name nas contas de publicação de Araçoiaba.
-6. Gere os arquivos nativos do Firebase para os dois aplicativos no projeto `cm-aracoiaba`:
+5. Confirme/registre o Bundle Identifier e o package name nas contas de publicação do tenant.
+6. Gere os arquivos nativos do Firebase para os dois aplicativos no projeto do tenant:
    - iOS: `services/firebase/<slug>/GoogleService-Info.plist`
    - Android: `flavors/<slug>/google-services.json`
-7. Configure `googleServicesFile` e `easProjectId` no flavor após criar o projeto EAS de Araçoiaba.
+7. Configure `googleServicesFile` e `easProjectId` no flavor após criar o projeto EAS do tenant.
 
-O código compartilhado fica em `src/`. Não troque a Câmara editando telas ou criando condicionais espalhadas pelo app; a configuração deve ficar no flavor e no `.env`.
+O código compartilhado fica em `src/`. Não troque a Câmara editando telas ou criando condicionais espalhadas pelo app; selecione o tenant no ambiente e mantenha a identidade no respectivo flavor.
 
 ## Alterar nome e ícone do aplicativo
 
@@ -107,7 +107,7 @@ npx firebase-tools use --add <firebase-project-id>
 
 O comando `firebase use --add` cria o `.firebaserc` local do clone. Confira se ele aponta para o mesmo `REACT_APP_FIREBASE_PROJECT_ID` do `.env`.
 
-O `.firebaserc` deste clone já seleciona `cm-aracoiaba`. Inicialize ou valide Authentication, Firestore, Realtime Database (se usado), Storage, Functions e Cloud Messaging no console Firebase.
+O `.firebaserc` seleciona `blu-app-camara` como padrão e mantém os aliases `paraipaba` e `aracoiaba`. Inicialize ou valide Authentication, Firestore, Realtime Database (se usado), Storage, Functions e Cloud Messaging no console Firebase do tenant.
 
 Publique regras, índices e Functions no projeto correto:
 
@@ -127,7 +127,7 @@ Crie `functions/.env.<firebase-project-id>` a partir de `functions/.env.example`
 npx firebase-tools functions:secrets:set GMAIL_APP_PASSWORD --project <firebase-project-id>
 ```
 
-As Functions usam `APP_FLAVOR_ID`, `APP_DISPLAY_NAME`, `APP_STORE_IOS_URL` e `APP_STORE_ANDROID_URL` para notificações e links. Configure os valores de Araçoiaba no ambiente do projeto `cm-aracoiaba` antes do deploy.
+As Functions usam `APP_FLAVOR_ID`, `APP_DISPLAY_NAME`, `APP_STORE_IOS_URL` e `APP_STORE_ANDROID_URL` para notificações e links. Configure os valores do tenant no ambiente do projeto Firebase correspondente antes do deploy.
 
 ## Desenvolvimento local
 
@@ -141,8 +141,8 @@ npx expo start --clear
 Para selecionar explicitamente um flavor durante uma migração:
 
 ```sh
-CAMARA=aracoiaba npx expo start --clear
-CAMARA=aracoiaba npx expo config --type public
+CAMARA=paraipaba npx expo start --clear
+CAMARA=paraipaba npx expo config --type public
 ```
 
 Expo Go não substitui um development build quando o app usa módulos nativos como câmera, notificações ou configurações nativas do Firebase. Use `npx expo run:ios`, `npx expo run:android` ou um build EAS de desenvolvimento.

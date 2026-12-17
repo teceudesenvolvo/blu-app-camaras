@@ -48,6 +48,61 @@ const MODULE_IDS = [
   'procuradoria', 'vereadores', 'piel', 'escolaParlamento', 'procon', 'usuarios', 'notificacoes',
 ];
 
+const NOTIFICATION_SOURCE_MODULES = {
+  'balcao-cidadao': 'balcao',
+  ouvidoria: 'ouvidoria',
+  'procuradoria-mulher': 'procuradoria',
+  'service-evaluation': 'avaliacoes',
+  'panic-alert': 'procuradoria',
+  'panic-alerts': 'procuradoria',
+  news: 'noticias',
+};
+
+const NOTIFICATION_SCREEN_MODULES = {
+  ...SCREEN_MODULES,
+  AdminProcuradoria: 'procuradoria',
+  AdminWhatsApp: 'whatsapp',
+  Notificacoes: null,
+};
+
+export function getNotificationModule(notification = {}) {
+  const data = notification.data || {};
+  const aliases = {
+    'balcao-cidadao': 'balcao',
+    'procuradoria-mulher': 'procuradoria',
+    'tv-camara': 'tvCamara',
+    'radio-camara': 'radioWeb',
+    mulher: 'procuradoria',
+    BalcaoCidadao: 'balcao',
+    TvCamara: 'tvCamara',
+    Vereadores: 'vereadores',
+    Procuradoria: 'procuradoria',
+    OuvidoriaMunicipal: 'ouvidoria',
+    Noticias: 'noticias',
+    NoticiaDetalhe: 'noticias',
+  };
+  const explicitModule = data.moduleId || data.module || notification.moduleId || notification.module;
+  const normalizedExplicit = aliases[String(explicitModule || '')] || explicitModule;
+  if (MODULE_IDS.includes(normalizedExplicit)) return normalizedExplicit;
+
+  const source = data.collection || data.source || notification.source;
+  const sourceModule = NOTIFICATION_SOURCE_MODULES[String(source || '')];
+  if (sourceModule) return sourceModule;
+
+  const typeModule = NOTIFICATION_SOURCE_MODULES[String(data.type || notification.type || '')];
+  if (typeModule) return typeModule;
+
+  const screen = data.screen || notification.screen;
+  const screenModule = NOTIFICATION_SCREEN_MODULES[screen];
+  if (screenModule) return screenModule;
+
+  const description = `${notification.tituloNotification || ''} ${notification.descricaoNotification || ''}`.toLowerCase();
+  if (description.includes('mensagem') || description.includes('respondeu') || description.includes('administrador')) {
+    return 'mensagens';
+  }
+  return null;
+}
+
 const ENABLED_IN_APP_BY_DEFAULT = new Set([
   'protocolo', 'esic', 'agendaVereadores', 'legislativo', 'juridico', 'balcao', 'microempreendedor',
   'recepcao', 'mensagens', 'noticias', 'tvCamara', 'avaliacoes', 'ouvidoria', 'procuradoria',

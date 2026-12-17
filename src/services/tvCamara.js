@@ -40,9 +40,9 @@ const timestampOf = video => {
   return Number.isNaN(timestamp) ? 0 : timestamp;
 };
 
-export function mergeTvVideos(manualVideos = [], endpointVideos = []) {
+export function mergeTvVideos(manualVideos = [], endpointVideos = [], externalVideos = []) {
   const unique = new Map();
-  [...manualVideos, ...endpointVideos].forEach(video => {
+  [...manualVideos, ...endpointVideos, ...externalVideos].forEach(video => {
     if (video.videoId && !unique.has(video.videoId)) unique.set(video.videoId, video);
   });
   return [...unique.values()].sort((first, second) => timestampOf(second) - timestampOf(first));

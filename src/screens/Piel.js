@@ -5,6 +5,8 @@ import styled from 'styled-components/native';
 
 import { collection, onSnapshot } from 'firebase/firestore';
 import { firestore } from '../../services/firebaseConfig';
+import { useSystemControl } from '../context/SystemControlContext';
+import { fetchExternalTargetRecords } from '../utils/externalApiAdapter';
 import {
   PortalBackground,
   PortalCard,
@@ -75,10 +77,30 @@ export default function PielScreen({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [errorState, setErrorState] = useState(null);
   const [retryTrigger, setRetryTrigger] = useState(0);
+  const { settings } = useSystemControl();
 
   useEffect(() => {
     setLoading(true);
-    const pielCollectionRef = collection(firestore, 'piel');
+    let active = true;
+    const load = async () => {
+      try {
+        const external = await fetchExternalTargetRecords(settings.externalApis, 'piel');
+        if (external?.length) {
+          if (active) {
+            setInformativos(external.map((item, index) => ({
+              ...item, id: item.id || `external-${index}`,
+              title: item.title || item.titulo || item.name || 'Informativo',
+              content: item.content || item.conteudo || item.descricao || '',
+              createdAt: item.createdAt || item.publishedAt || null,
+              timestamp: new Date(item.createdAt || item.publishedAt || '').getTime() || 0,
+            })).filter(item => item.active !== false && item.ativo !== false));
+            setErrorState(null); setLoading(false);
+          }
+          return;
+        }
+      } catch (error) { console.warn('Falha na API PIEL; usando Firestore:', error); }
+      if (!active) return;
+      const pielCollectionRef = collection(firestore, 'piel');
 
     const unsubscribe = onSnapshot(pielCollectionRef, (snapshot) => {
       setErrorState(null);
@@ -103,8 +125,12 @@ export default function PielScreen({ navigation }) {
       setLoading(false);
     });
 
-    return () => unsubscribe();
-  }, [retryTrigger]);
+      return () => unsubscribe();
+    };
+    let unsubscribe = () => {};
+    load().then(cleanup => { if (typeof cleanup === 'function') unsubscribe = cleanup; });
+    return () => { active = false; unsubscribe(); };
+  }, [retryTrigger, settings.externalApis]);
 
   const renderItem = ({ item }) => (
     <InfoCard>

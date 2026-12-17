@@ -243,7 +243,37 @@ const personalFields = [
   ['name', 'Nome completo', 'Nome completo'],
   ['cpf', 'CPF', '000.000.000-00', 'numeric'],
   ['phone', 'Telefone', '(00) 00000-0000', 'phone-pad'],
+  ['dataNascimento', 'Data de nascimento', 'DD/MM/AAAA', 'numeric'],
 ];
+
+const formatBirthDateInput = (value = '') => {
+  const text = String(value);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return `${text.slice(8, 10)}/${text.slice(5, 7)}/${text.slice(0, 4)}`;
+  const digits = onlyDigits(text).slice(0, 8);
+  return digits
+    .replace(/^(\d{2})(\d)/, '$1/$2')
+    .replace(/^(\d{2})\/(\d{2})(\d)/, '$1/$2/$3');
+};
+
+const birthDateToStorage = (value = '') => {
+  if (!value) return '';
+  const text = String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    const [year, month, day] = text.split('-').map(Number);
+    const existingDate = new Date(year, month - 1, day);
+    return existingDate.getFullYear() === year && existingDate.getMonth() === month - 1 && existingDate.getDate() === day
+      ? text
+      : null;
+  }
+  const digits = onlyDigits(value);
+  if (digits.length !== 8) return null;
+  const day = Number(digits.slice(0, 2));
+  const month = Number(digits.slice(2, 4));
+  const year = Number(digits.slice(4, 8));
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+  return `${digits.slice(4, 8)}-${digits.slice(2, 4)}-${digits.slice(0, 2)}`;
+};
 
 const addressFields = [
   ['cep', 'CEP', '00000-000', 'numeric'],
@@ -315,9 +345,16 @@ export default function PerfilDadosPessoaisScreen({ navigation, route }) {
       return;
     }
 
+    const birthDate = birthDateToStorage(form.dataNascimento || '');
+    if (birthDate === null) {
+      Alert.alert('Data inválida', 'Informe a data de nascimento no formato DD/MM/AAAA.');
+      return;
+    }
+
     setSaving(true);
     try {
       const dataToSave = { ...form };
+      if (dataToSave.dataNascimento) dataToSave.dataNascimento = birthDate;
 
       if (dataToSave.avatarUri && !dataToSave.avatarUri.startsWith('http')) {
         const uploadedAvatar = await uploadProfileImageToStorage(dataToSave.avatarUri, user.uid, flavorId);
@@ -393,20 +430,22 @@ export default function PerfilDadosPessoaisScreen({ navigation, route }) {
     <Field key={key}>
       <Label>{key === 'cep' && cepLoading ? 'CEP - buscando...' : label}</Label>
       <PortalInput
-        value={form[key] || ''}
+        value={key === 'dataNascimento' ? formatBirthDateInput(form[key] || '') : form[key] || ''}
         placeholder={placeholder}
         onChangeText={
           key === 'cpf'
             ? handleCpfChange
             : key === 'cep'
               ? handleCepChange
+              : key === 'dataNascimento'
+                ? (text) => setForm(prev => ({ ...prev, dataNascimento: formatBirthDateInput(text) }))
               : key === 'phone'
                 ? handlePhoneChange
                 : (text) => setForm({ ...form, [key]: text })
         }
         onBlur={key === 'cpf' ? handleCpfBlur : key === 'cep' ? handleCepBlur : undefined}
         keyboardType={keyboardType}
-        maxLength={key === 'state' ? 2 : undefined}
+        maxLength={key === 'dataNascimento' ? 10 : key === 'state' ? 2 : undefined}
         autoCapitalize={key === 'state' ? 'characters' : 'sentences'}
       />
     </Field>

@@ -1,0 +1,61 @@
+{
+  "name": "Câmara Municipal de Paraipaba",
+  "slug": "camara-paraipaba-mobile",
+  "flavorId": "paraipaba",
+  "theme": {
+    "primary": "#075985",
+    "secondary": "#0ea5e9",
+    "background": "#f8fafc",
+    "text": "#0f172a"
+  },
+  "institutionName": "Câmara Municipal de Paraipaba",
+  "cityName": "Câmara de Paraipaba",
+  "municipality": "Paraipaba",
+  "state": "ce",
+  "cityId": "paraipaba",
+  "firebaseCollection": "cities/paraipaba",
+  "primaryColor": "#075985",
+  "secondaryColor": "#0ea5e9",
+  "modules": {},
+  "ios": {
+    "supportsTablet": true,
+    "bundleIdentifier": "com.blutecnoligias.appcamara",
+    "googleServicesFile": "./services/firebase/paraipaba/GoogleService-Info.plist",
+    "infoPlist": {
+      "NSCameraUsageDescription": "A Câmara usa a câmera para ler QR Codes e anexar imagens às demandas.",
+      "NSPhotoLibraryUsageDescription": "A Câmara acessa suas fotos somente quando você escolhe imagens para anexar a uma demanda.",
+      "NSPhotoLibraryAddUsageDescription": "Permita salvar comprovantes gerados pelo aplicativo na sua galeria quando você solicitar essa ação.",
+      "NSLocationWhenInUseUsageDescription": "A Câmara usa sua localização somente quando você solicita o preenchimento do endereço de uma demanda.",
+      "ITSAppUsesNonExemptEncryption": false,
+      "CFBundleDisplayName": "Câmara de Paraipaba"
+    }
+  },
+  "android": {
+    "package": "com.blutecnologias.appcamara",
+    "googleServicesFile": "./services/firebase/paraipaba/google-services.json",
+    "versionCode": 1,
+    "adaptiveIcon": {
+      "backgroundColor": "#ffffff",
+      "foregroundImage": "./flavors/paraipaba/assets/icon.png",
+      "backgroundImage": "./flavors/paraipaba/assets/icon.png",
+      "monochromeImage": "./flavors/paraipaba/assets/icon.png"
+    }
+  },
+  "assets": {
+    "icon": "./flavors/paraipaba/assets/icon.png",
+    "splash": "./flavors/paraipaba/assets/splash.png",
+    "logo": "./flavors/paraipaba/assets/logo-menu.png"
+  },
+  "firebase": {
+    "apiKey": "AIzaSyDc1N9npL8gvdaR1s2vXZlEk29pG8hLYTA",
+    "authDomain": "blu-app-camara.firebaseapp.com",
+    "databaseURL": "https://blu-app-camara-default-rtdb.firebaseio.com",
+    "projectId": "blu-app-camara",
+    "storageBucket": "blu-app-camara.firebasestorage.app",
+    "messagingSenderId": "1070248841383",
+    "appId": "1:1070248841383:web:1df6b381187a6f296bcb82",
+    "measurementId": "G-2Y562TKJW3"
+  },
+  "functionsRegion": "southamerica-east1",
+  "youtubeRegion": "southamerica-east1"
+}

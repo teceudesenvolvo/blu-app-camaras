@@ -11,9 +11,13 @@ function loadStaticEnv() {
   }
 }
 
-function firebaseEnv(name) {
-  return process.env['REACT_APP_FIREBASE_' + name]
-    || process.env['EXPO_PUBLIC_FIREBASE_' + name];
+function firebaseEnv(name, tenantProjectId) {
+  const portalProjectId = process.env.REACT_APP_FIREBASE_PROJECT_ID;
+  if (portalProjectId) return process.env['REACT_APP_FIREBASE_' + name];
+
+  const expoProjectId = process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID;
+  if (expoProjectId !== tenantProjectId) return undefined;
+  return process.env['EXPO_PUBLIC_FIREBASE_' + name];
 }
 
 module.exports = ({ config }) => {
@@ -32,14 +36,14 @@ module.exports = ({ config }) => {
   const tenant = JSON.parse(fs.readFileSync(file, 'utf8'));
   const firebase = {
     ...tenant.firebase,
-    apiKey: firebaseEnv('API_KEY') || tenant.firebase?.apiKey,
-    authDomain: firebaseEnv('AUTH_DOMAIN') || tenant.firebase?.authDomain,
-    databaseURL: firebaseEnv('DATABASE_URL') || tenant.firebase?.databaseURL,
-    projectId: firebaseEnv('PROJECT_ID') || tenant.firebase?.projectId,
-    storageBucket: firebaseEnv('STORAGE_BUCKET') || tenant.firebase?.storageBucket,
-    messagingSenderId: firebaseEnv('MESSAGING_SENDER_ID') || tenant.firebase?.messagingSenderId,
-    appId: firebaseEnv('APP_ID') || tenant.firebase?.appId,
-    measurementId: firebaseEnv('MEASUREMENT_ID') || tenant.firebase?.measurementId,
+    apiKey: firebaseEnv('API_KEY', tenant.firebase?.projectId) || tenant.firebase?.apiKey,
+    authDomain: firebaseEnv('AUTH_DOMAIN', tenant.firebase?.projectId) || tenant.firebase?.authDomain,
+    databaseURL: firebaseEnv('DATABASE_URL', tenant.firebase?.projectId) || tenant.firebase?.databaseURL,
+    projectId: firebaseEnv('PROJECT_ID', tenant.firebase?.projectId) || tenant.firebase?.projectId,
+    storageBucket: firebaseEnv('STORAGE_BUCKET', tenant.firebase?.projectId) || tenant.firebase?.storageBucket,
+    messagingSenderId: firebaseEnv('MESSAGING_SENDER_ID', tenant.firebase?.projectId) || tenant.firebase?.messagingSenderId,
+    appId: firebaseEnv('APP_ID', tenant.firebase?.projectId) || tenant.firebase?.appId,
+    measurementId: firebaseEnv('MEASUREMENT_ID', tenant.firebase?.projectId) || tenant.firebase?.measurementId,
   };
   const ios = { ...tenant.ios };
   const tenantAndroid = { ...tenant.android };
@@ -49,8 +53,8 @@ module.exports = ({ config }) => {
       delete platformConfig.googleServicesFile;
     }
   }
-  const functionsRegion = firebaseEnv('FUNCTIONS_REGION') || tenant.functionsRegion;
-  const youtubeRegion = firebaseEnv('YOUTUBE_FUNCTIONS_REGION') || tenant.youtubeRegion;
+  const functionsRegion = firebaseEnv('FUNCTIONS_REGION', tenant.firebase?.projectId) || tenant.functionsRegion;
+  const youtubeRegion = firebaseEnv('YOUTUBE_FUNCTIONS_REGION', tenant.firebase?.projectId) || tenant.youtubeRegion;
   for (const value of [tenant.name, tenant.slug, tenant.institutionName, firebase.projectId,
     firebase.apiKey, firebase.appId, firebase.storageBucket,
     ios.bundleIdentifier, tenantAndroid.package]) {
@@ -110,6 +114,7 @@ module.exports = ({ config }) => {
     } : { updates: { ...config.updates, url: undefined } }),
     extra: {
       ...tenant,
+      activeFlavorId: chamber,
       firebase,
       bundleIdentifier: ios.bundleIdentifier || android.package,
       eas: tenant.easProjectId ? { projectId: tenant.easProjectId } : {},

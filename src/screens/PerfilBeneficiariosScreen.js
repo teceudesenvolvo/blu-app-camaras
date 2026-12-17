@@ -57,7 +57,23 @@ const AddButtonText = styled.Text`
 
 const BeneficiaryCard = styled(PortalCard)`
   margin-bottom: 12px;
+  padding: 0;
+  overflow: hidden;
 `;
+
+const BeneficiaryGradient = styled(LinearGradient).attrs(({ theme }) => ({
+  colors: theme.mode === 'dark' ? ['#0876bd', '#062b46'] : ['#0876bd', '#03416f', '#06283e'],
+  start: { x: 0, y: 0 }, end: { x: 1, y: 1 },
+}))`
+  padding: 17px;
+`;
+
+const CardBrand = styled.View`flex-direction: row; align-items: center; margin-bottom: 20px;`;
+const CardBrandText = styled.Text`color: rgba(255,255,255,0.82); font-size: 12px; font-weight: 800; margin-left: 7px;`;
+const CardFooter = styled.View`flex-direction: row; align-items: flex-end; justify-content: space-between; margin-top: 15px;`;
+const CardField = styled.View`flex: 1;`;
+const CardLabel = styled.Text`color: rgba(255,255,255,0.65); font-size: 10px; font-weight: 800; letter-spacing: 0.8px;`;
+const CardValue = styled.Text`color: #ffffff; font-size: 12px; font-weight: 800; margin-top: 4px;`;
 
 const EditButton = styled.TouchableOpacity`
   width: 38px;
@@ -89,16 +105,16 @@ const Info = styled.View`
 `;
 
 const Name = styled.Text`
-  color: ${({ theme }) => theme.portal.text};
-  font-size: 15px;
+  color: #ffffff;
+  font-size: 18px;
   font-weight: 900;
 `;
 
 const Meta = styled.Text`
-  color: ${({ theme }) => theme.portal.muted};
+  color: rgba(255,255,255,0.78);
   font-size: 12px;
   font-weight: 700;
-  margin-top: 4px;
+  margin-top: 5px;
 `;
 
 const EmptyText = styled.Text`
@@ -473,19 +489,32 @@ export default function PerfilBeneficiariosScreen({ navigation }) {
           ) : (
             beneficiarios.map((item) => (
               <BeneficiaryCard key={item.id}>
-                <Row>
-                  <IconBox>
-                    <MaterialCommunityIcons name="account-heart-outline" size={23} color={portalTheme.primary} />
-                  </IconBox>
-                  <Info>
-                    <Name>{item.name}</Name>
-                    <Meta>{item.parentesco || 'Parentesco não informado'} • CPF {item.cpf || 'não informado'}</Meta>
-                    {item.phone ? <Meta>{item.phone}</Meta> : null}
-                  </Info>
-                  <EditButton onPress={() => openEditBeneficiary(item)}>
-                    <Ionicons name="create-outline" size={20} color={portalTheme.primary} />
-                  </EditButton>
-                </Row>
+                <BeneficiaryGradient>
+                  <CardBrand>
+                    <MaterialCommunityIcons name="card-account-details-outline" size={19} color="#ffffff" />
+                    <CardBrandText>Cartão de beneficiário</CardBrandText>
+                  </CardBrand>
+                  <Row>
+                    <IconBox style={{ backgroundColor: 'rgba(255,255,255,0.14)' }}>
+                      <MaterialCommunityIcons name="account-heart-outline" size={23} color="#ffffff" />
+                    </IconBox>
+                    <Info>
+                      <Name numberOfLines={2}>{item.name}</Name>
+                      <Meta>{item.parentesco || 'Parentesco não informado'}</Meta>
+                    </Info>
+                    <EditButton onPress={() => openEditBeneficiary(item)} accessibilityRole="button" accessibilityLabel={`Editar ${item.name}`}>
+                      <Ionicons name="create-outline" size={20} color={portalTheme.primary} />
+                    </EditButton>
+                  </Row>
+                  <CardFooter>
+                    <CardField>
+                      <CardLabel>CPF</CardLabel>
+                      <CardValue>{item.cpf || 'Não informado'}</CardValue>
+                    </CardField>
+                    {item.phone ? <CardField><CardLabel>TELEFONE</CardLabel><CardValue>{item.phone}</CardValue></CardField> : null}
+                    <MaterialCommunityIcons name="qrcode" size={27} color="rgba(255,255,255,0.88)" />
+                  </CardFooter>
+                </BeneficiaryGradient>
               </BeneficiaryCard>
             ))
           )}

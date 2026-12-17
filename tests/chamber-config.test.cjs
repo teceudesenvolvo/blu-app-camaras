@@ -25,14 +25,14 @@ test('uses Aracoiaba branding and Firebase without inheriting matrix tenant IDs'
   }
 });
 
-test('selects the only configured flavor without CAMARA', () => {
+test('uses the Paraipaba flavor selected in the local environment', () => {
   const original = process.env.CAMARA;
   delete process.env.CAMARA;
   try {
     const resolve = require('../app.config');
     const result = resolve({ config: structuredClone(base) });
-    assert.equal(result.extra.flavorId, 'aracoiaba');
-    assert.equal(result.extra.firebase.projectId, 'cm-aracoiaba');
+    assert.equal(result.extra.flavorId, 'paraipaba');
+    assert.equal(result.extra.firebase.projectId, 'blu-app-camara');
   } finally {
     if (original === undefined) delete process.env.CAMARA;
     else process.env.CAMARA = original;

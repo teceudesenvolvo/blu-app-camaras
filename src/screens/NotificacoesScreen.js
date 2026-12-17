@@ -1,8 +1,8 @@
 import chamberConfig from '../config';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { collection, doc, onSnapshot, query, where, writeBatch } from 'firebase/firestore';
+import { collection, doc, onSnapshot, query, updateDoc, where } from 'firebase/firestore';
 import { useContext, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList } from 'react-native';
+import { ActivityIndicator, FlatList, ScrollView } from 'react-native';
 import styled from 'styled-components/native';
 import { firestore } from '../../services/firebaseConfig';
 import {
@@ -15,6 +15,7 @@ import {
   PortalSubtitle,
 } from '../components/PortalScaffold';
 import { AuthContext } from '../context/AuthContext';
+import { getNotificationModule } from '../config/mobileModules';
 import { portalTheme } from '../styles/portalTheme';
 
 const flavorId = chamberConfig.flavorId;
@@ -99,6 +100,46 @@ const EmptyText = styled.Text`
   font-weight: 800;
   text-align: center;
 `;
+
+const FilterBar = styled.View`
+  padding: 0 18px 8px;
+`;
+
+const FilterChip = styled.TouchableOpacity`
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 18px;
+  border-width: 1px;
+  border-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.border};
+  background-color: ${({ active, theme }) => active ? theme.portal.primary : theme.portal.card};
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+`;
+
+const FilterText = styled.Text`
+  color: ${({ active, theme }) => active ? '#ffffff' : theme.portal.muted};
+  font-size: 12px;
+  font-weight: 900;
+`;
+
+const FILTERS = [
+  { id: 'all', label: 'Todas' },
+  { id: 'unread', label: 'Não lidas' },
+  { id: 'balcao', label: 'Balcão' },
+  { id: 'procuradoria', label: 'Mulher' },
+  { id: 'tvCamara', label: 'TV Câmara' },
+  { id: 'vereadores', label: 'Vereadores' },
+  { id: 'ouvidoria', label: 'Ouvidoria' },
+  { id: 'noticias', label: 'Notícias' },
+  { id: 'mensagens', label: 'Mensagens' },
+  { id: 'avaliacoes', label: 'Avaliações' },
+  { id: 'radioWeb', label: 'Rádio' },
+  { id: 'esic', label: 'e-SIC' },
+  { id: 'protocolo', label: 'Protocolo' },
+  { id: 'piel', label: 'PIEL' },
+  { id: 'microempreendedor', label: 'Negócios' },
+];
 
 const getNotificationRoute = (notification = {}) => {
   const data = notification.data || {};
@@ -191,6 +232,7 @@ export default function NotificacoesScreen({ navigation, route }) {
   const { user } = useContext(AuthContext);
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeFilter, setActiveFilter] = useState('all');
   const isTabScreen = route?.name === 'Mensagens';
 
   useEffect(() => {
@@ -204,8 +246,6 @@ export default function NotificacoesScreen({ navigation, route }) {
 
     const unsubscribe = onSnapshot(q, async (snapshot) => {
       const data = [];
-      const batch = writeBatch(firestore);
-      let hasUpdates = false;
       const userEmail = user?.email ? String(user.email).toLowerCase() : '';
 
       snapshot.forEach((docSnap) => {
@@ -226,21 +266,8 @@ export default function NotificacoesScreen({ navigation, route }) {
             unread: !isRead,
           });
 
-          if (!isRead && docSnap.id) {
-            const notifRef = doc(firestore, 'notifications', docSnap.id);
-            batch.update(notifRef, { read: true, isRead: true });
-            hasUpdates = true;
-          }
         }
       });
-
-      if (hasUpdates) {
-        try {
-          batch.commit().catch(err => console.error('Erro ao atualizar status de leitura:', err));
-        } catch (err) {
-          console.error('Erro ao atualizar status de leitura:', err);
-        }
-      }
 
       data.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       setNotifications(data);
@@ -255,7 +282,31 @@ export default function NotificacoesScreen({ navigation, route }) {
 
   const unreadCount = useMemo(() => notifications.filter((item) => item.unread).length, [notifications]);
 
+  const filteredNotifications = useMemo(() => notifications.filter(notification => {
+    if (activeFilter === 'unread') return notification.unread;
+    if (activeFilter === 'all') return true;
+    return getNotificationModule(notification) === activeFilter;
+  }), [notifications, activeFilter]);
+
+  const availableFilters = useMemo(() => FILTERS.filter(filter =>
+    filter.id === 'all' || filter.id === 'unread' ||
+    notifications.some(notification => getNotificationModule(notification) === filter.id)
+  ), [notifications]);
+
   const handleNotificationPress = (notification) => {
+    if (notification.unread) {
+      setNotifications(current => current.map(item => item.id === notification.id
+        ? { ...item, unread: false, read: true, isRead: true }
+        : item));
+      updateDoc(doc(firestore, 'notifications', notification.id), { read: true, isRead: true })
+        .catch(error => {
+          console.error('Erro ao marcar notificação como lida:', error);
+          setNotifications(current => current.map(item => item.id === notification.id
+            ? { ...item, unread: true, read: false, isRead: false }
+            : item));
+        });
+    }
+
     const targetRoute = getNotificationRoute(notification);
 
     if (targetRoute) {
@@ -270,9 +321,9 @@ export default function NotificacoesScreen({ navigation, route }) {
     return (
       <NotificationCard
         unread={item.unread}
-        activeOpacity={targetRoute ? 0.76 : 1}
+          activeOpacity={targetRoute || item.unread ? 0.76 : 1}
         onPress={() => handleNotificationPress(item)}
-        disabled={!targetRoute}
+          disabled={!targetRoute && !item.unread}
       >
         <CardRow>
           <CardIcon bg={icon.bg}>
@@ -312,25 +363,43 @@ export default function NotificacoesScreen({ navigation, route }) {
             <PortalTitle>{isTabScreen ? 'Mensagens' : 'Notificações'}</PortalTitle>
             <PortalSubtitle>
               {unreadCount > 0
-                ? `${unreadCount} mensagem${unreadCount > 1 ? 's' : ''} nova${unreadCount > 1 ? 's' : ''}.`
+                ? `${unreadCount} notificação${unreadCount > 1 ? 'ões' : ''} não lida${unreadCount > 1 ? 's' : ''}.`
                 : 'Acompanhe atualizações, retornos e avisos importantes.'}
             </PortalSubtitle>
           </PortalTitleGroup>
         </PortalHeaderRow>
       </PortalHeader>
 
+      <FilterBar>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {availableFilters.map(filter => (
+            <FilterChip
+              key={filter.id}
+              active={activeFilter === filter.id}
+              onPress={() => setActiveFilter(filter.id)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: activeFilter === filter.id }}
+            >
+              <FilterText active={activeFilter === filter.id}>{filter.label}</FilterText>
+            </FilterChip>
+          ))}
+        </ScrollView>
+      </FilterBar>
+
       {loading ? (
         <ActivityIndicator size="large" color={portalTheme.primary} style={{ marginTop: 24 }} />
       ) : (
         <FlatList
-          data={notifications}
+          data={filteredNotifications}
           keyExtractor={item => item.id}
           renderItem={renderItem}
           contentContainerStyle={{ padding: 18, paddingBottom: isTabScreen ? 124 : 42 }}
           ListEmptyComponent={
             <EmptyState>
               <MaterialCommunityIcons name="message-text-outline" size={38} color={portalTheme.primary} />
-              <EmptyText>Nenhuma mensagem recebida até o momento.</EmptyText>
+              <EmptyText>{activeFilter === 'unread'
+                ? 'Não há notificações não lidas.'
+                : 'Nenhuma notificação encontrada para este filtro.'}</EmptyText>
             </EmptyState>
           }
         />

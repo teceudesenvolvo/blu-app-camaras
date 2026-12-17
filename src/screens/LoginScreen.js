@@ -1,4 +1,4 @@
-import { chamberLogo } from '../config/branding';
+import { getChamberLogoSource } from '../config/branding';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as WebBrowser from 'expo-web-browser';
@@ -209,14 +209,7 @@ export default function LoginScreen({ navigation }) {
       <Screen>
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
           <Hero>
-            <BrandImage
-              source={settings?.branding?.loginCoverUrl
-                ? { uri: settings.branding.loginCoverUrl }
-                : settings?.branding?.logoUrl
-                  ? { uri: settings.branding.logoUrl }
-                  : chamberLogo}
-              resizeMode="contain"
-            />
+            <BrandImage source={getChamberLogoSource(settings?.branding)} resizeMode="contain" />
           </Hero>
           <Content>
             <Title>Entrar</Title>

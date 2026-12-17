@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, RefreshControl, Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from 'styled-components/native';
 import { firestore } from '../../services/firebaseConfig';
+import { useSystemControl } from '../context/SystemControlContext';
+import { fetchExternalTargetRecords } from '../utils/externalApiAdapter';
 import { PortalBackground, PortalScreenHeader } from '../components/PortalScaffold';
 
 const published = item => {
@@ -19,22 +21,42 @@ export default function NoticiasScreen({ navigation }) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
+  const { settings } = useSystemControl();
 
   const load = useCallback(async (refresh = false) => {
     if (refresh) setRefreshing(true);
     else setLoading(true);
     try {
-      const snapshot = await getDocs(query(collection(firestore, 'noticias'), orderBy('createdAt', 'desc')));
-      setItems(snapshot.docs.map(row => ({ id: row.id, ...row.data() })).filter(published));
+      const external = await fetchExternalTargetRecords(settings.externalApis, 'noticias');
+      if (external?.length) {
+        setItems(external.map((item, index) => ({
+          ...item, id: item.id || `external-${index}`,
+          titulo: item.titulo || item.title || 'Notícia',
+          subtitulo: item.subtitulo || item.resumo || item.description || '',
+          resumo: item.resumo || item.subtitulo || item.description || '',
+          capaUrl: item.capaUrl || item.imagemUrl || item.image || '',
+          createdAt: item.createdAt || item.publishedAt || null,
+          status: item.status || 'Publicado',
+        })).filter(published));
+      } else {
+        const snapshot = await getDocs(query(collection(firestore, 'noticias'), orderBy('createdAt', 'desc')));
+        setItems(snapshot.docs.map(row => ({ id: row.id, ...row.data() })).filter(published));
+      }
       setError('');
     } catch (failure) {
-      console.warn('Falha ao carregar notícias:', failure.code || failure.message);
-      setError('Não foi possível carregar as notícias.');
+      console.warn('Falha na API de notícias; usando Firestore:', failure.code || failure.message);
+      try {
+        const snapshot = await getDocs(query(collection(firestore, 'noticias'), orderBy('createdAt', 'desc')));
+        setItems(snapshot.docs.map(row => ({ id: row.id, ...row.data() })).filter(published));
+        setError('');
+      } catch (_fallbackFailure) {
+        setError('Não foi possível carregar as notícias.');
+      }
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [settings.externalApis]);
 
   useEffect(() => { load(); }, [load]);
 

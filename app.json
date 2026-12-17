@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "CM Aracoiaba",
-    "slug": "camara-aracoiaba-mobile",
+    "name": "Câmara Municipal de Paraipaba",
+    "slug": "camara-paraipaba-mobile",
     "version": "2.0.6",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -17,7 +17,7 @@
     "ios": {
       "supportsTablet": true,
       "deploymentTarget": "16.4",
-      "bundleIdentifier": "com.cmaracoiaba.blu",
+      "bundleIdentifier": "com.blutecnoligias.appcamara",
       "infoPlist": {
         "NSCameraUsageDescription": "A Câmara usa a câmera para tirar a selfie de cadastro de visitante e registrar imagens anexadas às demandas.",
         "NSPhotoLibraryUsageDescription": "A Câmara acessa suas fotos somente quando você escolhe imagens para anexar a uma demanda ou solicitação.",
@@ -27,11 +27,11 @@
           "itms-apps"
         ],
         "ITSAppUsesNonExemptEncryption": false,
-        "CFBundleDisplayName": "CM Aracoiaba"
+        "CFBundleDisplayName": "Câmara de Paraipaba"
       }
     },
     "android": {
-      "package": "com.cmaracoiaba.blu",
+      "package": "com.blutecnologias.appcamara",
       "versionCode": 6,
       "adaptiveIcon": {
         "backgroundColor": "#ECECEC",

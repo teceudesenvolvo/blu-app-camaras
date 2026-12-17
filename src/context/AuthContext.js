@@ -14,6 +14,7 @@ import {
 } from 'firebase/auth';
 import { addDoc, collection, doc, getDoc, serverTimestamp as firestoreTimestamp, onSnapshot, query, setDoc, updateDoc, where } from 'firebase/firestore';
 import { auth, firestore } from '../../services/firebaseConfig';
+import { getNotificationModule } from '../config/mobileModules';
 
 // 🔔 Expo Notifications
 import * as Device from 'expo-device';
@@ -30,6 +31,7 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
     const [unreadCount, setUnreadCount] = useState(0);
     const [unreadMessagesCount, setUnreadMessagesCount] = useState(0);
+    const [unreadCountsByModule, setUnreadCountsByModule] = useState({});
     const [currentLoginActivityId, setCurrentLoginActivityId] = useState(null);
     const lastRecordedLoginRef = useRef(null);
 
@@ -208,6 +210,7 @@ export const AuthProvider = ({ children }) => {
         if (!user) {
             setUnreadCount(0);
             setUnreadMessagesCount(0);
+            setUnreadCountsByModule({});
             return;
         }
 
@@ -221,10 +224,14 @@ export const AuthProvider = ({ children }) => {
         const unsubscribe = onSnapshot(q, (snapshot) => {
             let count = 0;
             let messageCount = 0;
+            const countsByModule = {};
             snapshot.forEach((docSnap) => {
                 const notif = docSnap.data();
                 if (notif.read !== true && notif.isRead !== true) {
                     count++;
+
+                    const moduleId = getNotificationModule(notif);
+                    if (moduleId) countsByModule[moduleId] = (countsByModule[moduleId] || 0) + 1;
 
                     const description = String(notif.descricaoNotification || '').toLowerCase();
                     const isMessageNotification =
@@ -239,6 +246,7 @@ export const AuthProvider = ({ children }) => {
             });
             setUnreadCount(count);
             setUnreadMessagesCount(messageCount);
+            setUnreadCountsByModule(countsByModule);
         });
 
         return () => unsubscribe();
@@ -323,6 +331,7 @@ export const AuthProvider = ({ children }) => {
             resetPassword,
             unreadCount,
             unreadMessagesCount,
+            unreadCountsByModule,
             currentLoginActivityId,
         }}>
             {children}

@@ -1,4 +1,4 @@
-import { chamberLogo } from '../config/branding';
+import { getChamberLogoSource } from '../config/branding';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useContext, useState } from 'react';
@@ -368,11 +368,7 @@ export default function CadastroScreen({ navigation }) {
         </BackButton>
         <Hero>
           <BrandImage
-            source={settings?.branding?.loginCoverUrl
-              ? { uri: settings.branding.loginCoverUrl }
-              : settings?.branding?.logoUrl
-                ? { uri: settings.branding.logoUrl }
-                : chamberLogo}
+            source={getChamberLogoSource(settings?.branding)}
             resizeMode="contain"
           />
         </Hero>

@@ -1,10 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { doc, getDoc } from 'firebase/firestore';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Linking, Share, Text, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Linking, Text, useWindowDimensions } from 'react-native';
 import RenderHtml from 'react-native-render-html';
 import styled, { useTheme } from 'styled-components/native';
 import { firestore } from '../../services/firebaseConfig';
+import NewsEngagementBar from '../components/NewsEngagementBar';
 
 const Container = styled.View`
   flex: 1;
@@ -25,20 +26,6 @@ const Header = styled.View`
 `;
 
 const BackButton = styled.TouchableOpacity`
-  width: 40px;
-  height: 40px;
-  border-radius: 20px;
-  background-color: ${({ theme }) => theme.mode === 'dark' ? 'rgba(16, 37, 54, 0.94)' : 'rgba(255, 255, 255, 0.9)'};
-  justify-content: center;
-  align-items: center;
-  shadow-color: #000;
-  shadow-offset: 0px 2px;
-  shadow-opacity: 0.1;
-  shadow-radius: 4px;
-  elevation: 3;
-`;
-
-const ShareButton = styled.TouchableOpacity`
   width: 40px;
   height: 40px;
   border-radius: 20px;
@@ -175,18 +162,6 @@ export default function NoticiaDetalheScreen({ route, navigation }) {
     const dateText = news.createdAt ? formatDate(news.createdAt) : (news.date ? formatDate(news.date) : 'N/A');
     const shareUrl = news.link || '';
 
-    const handleShare = async () => {
-        try {
-            await Share.share({
-                message: `${titleText}${shareUrl ? `\n\nLeia mais em: ${shareUrl}` : ''}`,
-                url: shareUrl,
-                title: titleText
-            });
-        } catch (error) {
-            console.error(error.message);
-        }
-    };
-
     const handleOpenLink = () => {
         if (shareUrl) {
             Linking.openURL(shareUrl);
@@ -201,15 +176,13 @@ export default function NoticiaDetalheScreen({ route, navigation }) {
                 <BackButton onPress={() => navigation.goBack()}>
                     <Ionicons name="arrow-back" size={24} color={theme.portal.text} />
                 </BackButton>
-                <ShareButton onPress={handleShare}>
-                    <Ionicons name="share-social-outline" size={22} color={theme.portal.text} />
-                </ShareButton>
             </Header>
 
             <ContentContainer showsVerticalScrollIndicator={false}>
                 <DateText>{dateText}</DateText>
                 <Title>{titleText}</Title>
                 {subTitle ? <Text style={{ fontSize: 16, color: theme.portal.muted, marginBottom: 16 }}>{subTitle}</Text> : null}
+                <NewsEngagementBar news={news} />
                 <Divider />
 
                 <RenderHtml

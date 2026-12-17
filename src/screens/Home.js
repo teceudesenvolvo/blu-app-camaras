@@ -3,8 +3,8 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
-import { useContext, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Dimensions, PanResponder, View } from 'react-native';
+import { useContext, useEffect, useState } from 'react';
+import { ActivityIndicator, Dimensions, ScrollView, View } from 'react-native';
 import styled, { useTheme } from 'styled-components/native';
 import { firestore } from '../../services/firebaseConfig';
 import { PortalBackground } from '../components/PortalScaffold';
@@ -13,6 +13,7 @@ import { useMobileModules } from '../context/MobileModulesContext';
 import { routeForModule } from '../config/mobileModules';
 import { portalGradients } from '../styles/portalTheme';
 import { useSystemControl } from '../context/SystemControlContext';
+import NewsEngagementBar from '../components/NewsEngagementBar';
 
 const { width } = Dimensions.get('window');
 // --- ESTILOS ---
@@ -81,6 +82,28 @@ const BadgeText = styled.Text`
   color: #fff;
   font-size: 10px;
   font-weight: bold;
+`;
+
+const ServiceBadge = styled.View`
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 11px;
+  background-color: #dc2626;
+  border-width: 1px;
+  border-color: #ffffff;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+`;
+
+const ServiceBadgeText = styled.Text`
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
 `;
 
 const WelcomeContainer = styled.View`
@@ -180,15 +203,12 @@ const GradientIconCircle = styled(LinearGradient)`
 `;
 
 const NewsCarousel = styled.View`
-  height: 260px;
-  margin: 0 16px 12px;
-  align-items: center;
+  margin: 0 0 16px;
 `;
 
 const NewsSlide = styled.TouchableOpacity`
-  width: ${Math.min(width - 32, 380)}px;
-  height: 230px;
-  margin-right: 12px;
+  width: ${Math.min(width - 72, 320)}px;
+  height: 190px;
   border-radius: 18px;
   overflow: hidden;
   background-color: ${({ theme }) => theme.portal.card};
@@ -207,13 +227,13 @@ const NewsSlideOverlay = styled.View`
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 10px 14px 11px;
-  background-color: ${({ theme }) => theme.portal.card};
+  padding: 12px 14px 13px;
+  background-color: rgba(2, 18, 31, 0.72);
   align-items: flex-start;
 `;
 
 const NewsSlideTitle = styled.Text`
-  color: ${({ theme }) => theme.portal.text};
+  color: #ffffff;
   font-size: 15px;
   line-height: 19px;
   font-weight: 900;
@@ -221,39 +241,12 @@ const NewsSlideTitle = styled.Text`
 
 const NewsSlideSubtitle = styled.Text`
   margin-top: 2px;
-  color: ${({ theme }) => theme.portal.muted};
+  color: rgba(255,255,255,0.8);
   font-size: 12px;
   line-height: 16px;
 `;
 
-const NewsSlideButton = styled.TouchableOpacity`
-  margin-top: 3px;
-  padding: 2px 0;
-`;
-
-const NewsSlideButtonText = styled.Text`
-  color: ${({ theme }) => theme.portal.primary};
-  font-size: 12px;
-  font-weight: 900;
-`;
-
-const NewsDots = styled.View`
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 7px;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-`;
-
-const NewsDot = styled.View`
-  width: ${({ active }) => (active ? 8 : 6)}px;
-  height: ${({ active }) => (active ? 8 : 6)}px;
-  margin: 0 3px;
-  border-radius: 5px;
-  background-color: ${({ active, theme }) => (active ? theme.portal.primary : 'rgba(255,255,255,0.85)')};
-`;
+const NewsSlideItem = styled.View`width: ${Math.min(width - 72, 320)}px; margin-right: 12px;`;
 
 const MenuLabel = styled.Text`
   font-size: 14px;
@@ -274,11 +267,12 @@ const SectionTitle = styled.Text`
 
 // --- COMPONENTES AUXILIARES ---
 
-const MenuAction = ({ icon, label, onPress, gradient }) => {
+const MenuAction = ({ icon, label, onPress, gradient, badgeCount = 0 }) => {
   const theme = useTheme();
   return (
   <MenuItem activeOpacity={0.7} onPress={onPress}>
     <ServiceCardGradient colors={gradient || [theme.portal.primary, theme.portal.secondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} pointerEvents="none" />
+    {badgeCount > 0 ? <ServiceBadge><ServiceBadgeText>{badgeCount > 99 ? '99+' : badgeCount}</ServiceBadgeText></ServiceBadge> : null}
     {gradient ? (
       <GradientIconCircle colors={gradient} start={{ x: 0.1, y: 0 }} end={{ x: 1, y: 1 }}>
         <MaterialCommunityIcons name={icon} size={32} color="#fff" />
@@ -319,7 +313,7 @@ const newsSubtitle = item => stripHtml(item.subtitulo || item.resumo || item.exc
 
 const HomeScreen = ({ navigation }) => {
   const theme = useTheme();
-  const { user, profileName, profilePhoto, unreadCount } = useContext(AuthContext);
+  const { user, profileName, profilePhoto, unreadCount, unreadCountsByModule } = useContext(AuthContext);
   const firstName = String(profileName || user?.displayName || user?.email?.split('@')[0] || '').trim().split(/\s+/)[0];
   const currentHour = new Date().getHours();
   const greeting = currentHour < 12 ? 'Bom dia' : currentHour < 18 ? 'Boa tarde' : 'Boa noite';
@@ -329,27 +323,7 @@ const HomeScreen = ({ navigation }) => {
   const homeModules = Array.isArray(settings?.appHomeModules) ? settings.appHomeModules : DEFAULT_HOME_MODULES;
   const homeActions = [...new Set(homeModules)].filter(id => HOME_ACTIONS[id] && canUse(id)).slice(0, 6);
   const [news, setNews] = useState([]);
-  const [activeNewsIndex, setActiveNewsIndex] = useState(0);
-  const newsAnimation = useRef(new Animated.Value(1)).current;
-  const newsCountRef = useRef(0);
   const [loading, setLoading] = useState(true);
-  newsCountRef.current = news.length;
-
-  const changeNews = delta => {
-    const count = newsCountRef.current;
-    if (count < 2) return;
-    Animated.sequence([
-      Animated.timing(newsAnimation, { toValue: 0, duration: 150, useNativeDriver: true }),
-      Animated.timing(newsAnimation, { toValue: 1, duration: 250, useNativeDriver: true }),
-    ]).start();
-    setActiveNewsIndex(index => (index + delta + count) % count);
-  };
-  const newsPanResponder = useRef(PanResponder.create({
-    onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dx) > 12 && Math.abs(gesture.dx) > Math.abs(gesture.dy),
-    onPanResponderRelease: (_, gesture) => {
-      if (Math.abs(gesture.dx) > 36) changeNews(gesture.dx < 0 ? 1 : -1);
-    },
-  })).current;
 
   useEffect(() => {
     const fetchNews = async () => {
@@ -371,18 +345,6 @@ const HomeScreen = ({ navigation }) => {
 
     fetchNews();
   }, []);
-
-  useEffect(() => {
-    if (news.length < 2) return undefined;
-    const timer = setInterval(() => {
-      Animated.sequence([
-        Animated.timing(newsAnimation, { toValue: 0, duration: 180, useNativeDriver: true }),
-        Animated.timing(newsAnimation, { toValue: 1, duration: 280, useNativeDriver: true }),
-      ]).start();
-      setActiveNewsIndex(index => (index + 1) % news.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [news.length, newsAnimation]);
 
   return (
     <PortalBackground>
@@ -408,16 +370,25 @@ const HomeScreen = ({ navigation }) => {
       </Header>
 
       {canUse('noticias') && <>
-        {loading ? <View style={{ height: 230, justifyContent: 'center', alignItems: 'center' }}><ActivityIndicator size="large" color={theme.portal.primary} /></View> : news.length > 0 && <NewsCarousel {...newsPanResponder.panHandlers}>
-          <Animated.View style={{ flex: 1, opacity: newsAnimation, transform: [{ translateX: newsAnimation.interpolate({ inputRange: [0, 1], outputRange: [-16, 0] }) }] }}>
-            {(() => {
-              const item = news[activeNewsIndex];
+        {loading ? <View style={{ height: 230, justifyContent: 'center', alignItems: 'center' }}><ActivityIndicator size="large" color={theme.portal.primary} /></View> : news.length > 0 && <NewsCarousel>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingRight: 4 }}>
+            {news.map(item => {
               const imageUrl = item.capaUrl || item._embedded?.['wp:featuredmedia']?.[0]?.source_url || 'https://via.placeholder.com/400x220.png?text=Notícia';
               const openNews = () => navigation.navigate('NoticiaDetalhe', { news: item, id: item.id });
-              return <NewsSlide activeOpacity={0.88} onPress={openNews}><NewsSlideImage resizeMode="cover" source={{ uri: imageUrl }} /><NewsSlideOverlay><NewsSlideTitle numberOfLines={1} ellipsizeMode="tail">{newsTitle(item)}</NewsSlideTitle><NewsSlideSubtitle numberOfLines={1} ellipsizeMode="tail">{newsSubtitle(item)}</NewsSlideSubtitle><NewsSlideButton onPress={openNews}><NewsSlideButtonText>Ver notícia completa</NewsSlideButtonText></NewsSlideButton></NewsSlideOverlay></NewsSlide>;
-            })()}
-          </Animated.View>
-          <NewsDots>{news.map((item, index) => <NewsDot key={item.id} active={index === activeNewsIndex} />)}</NewsDots>
+              return (
+                <NewsSlideItem key={item.id}>
+                  <NewsSlide activeOpacity={0.88} onPress={openNews} accessibilityRole="button" accessibilityLabel={`Abrir notícia: ${newsTitle(item)}`}>
+                    <NewsSlideImage resizeMode="cover" source={{ uri: imageUrl }} />
+                    <NewsSlideOverlay>
+                      <NewsSlideTitle numberOfLines={2} ellipsizeMode="tail">{newsTitle(item)}</NewsSlideTitle>
+                      <NewsSlideSubtitle numberOfLines={1} ellipsizeMode="tail">{newsSubtitle(item)}</NewsSlideSubtitle>
+                    </NewsSlideOverlay>
+                  </NewsSlide>
+                  <NewsEngagementBar news={item} compact />
+                </NewsSlideItem>
+              );
+            })}
+          </ScrollView>
         </NewsCarousel>}
       </>}
 
@@ -426,6 +397,7 @@ const HomeScreen = ({ navigation }) => {
         {homeActions.map(id => <MenuAction
           key={id}
           {...HOME_ACTIONS[id]}
+          badgeCount={unreadCountsByModule?.[id] || 0}
           onPress={() => navigation.navigate(routeForModule(settings, role, id, HOME_ACTIONS[id].screen, user?.email))}
         />)}
       </QuickMenu>
