@@ -51,6 +51,70 @@ exports.logoutOtherDevices = functions.https.onCall(async (data, context) => {
     }
 });
 
+// Exclui a conta autenticada e os dados de perfil vinculados a ela. O histórico
+// de solicitações de serviços é preservado para manter registros institucionais.
+exports.deleteMyAccount = functions.https.onCall(async (data, context) => {
+    if (!context.auth) {
+        throw new functions.https.HttpsError('unauthenticated', 'Entre na sua conta para solicitar a exclusão.');
+    }
+
+    const uid = context.auth.uid;
+    const authTime = Number(context.auth.token.auth_time || 0);
+    const now = Math.floor(Date.now() / 1000);
+    if (!authTime || now - authTime > 15 * 60) {
+        throw new functions.https.HttpsError(
+            'failed-precondition',
+            'Por segurança, saia e entre novamente antes de excluir a conta.',
+        );
+    }
+
+    const db = admin.firestore();
+    const deleteMatching = async (query) => {
+        while (true) {
+            const snapshot = await query.limit(400).get();
+            if (snapshot.empty) return;
+            const batch = db.batch();
+            snapshot.docs.forEach((item) => batch.delete(item.ref));
+            await batch.commit();
+        }
+    };
+
+    try {
+        const userRef = db.collection('users').doc(uid);
+        const userSnapshot = await userRef.get();
+        const userData = userSnapshot.data() || {};
+
+        await deleteMatching(db.collectionGroup('comments').where('uid', '==', uid));
+        await deleteMatching(db.collectionGroup('likes').where('uid', '==', uid));
+        await deleteMatching(db.collection('notifications').where('userId', '==', uid));
+        await deleteMatching(db.collection('notifications').where('targetUserId', '==', uid));
+        await deleteMatching(db.collection('login-activities').where('userId', '==', uid));
+
+        const beneficiarySnapshot = await db.collection('balcao')
+            .where('userId', '==', uid)
+            .get();
+        const beneficiaryDocs = beneficiarySnapshot.docs.filter((item) => item.data().type === 'beneficiario');
+        for (let offset = 0; offset < beneficiaryDocs.length; offset += 400) {
+            const batch = db.batch();
+            beneficiaryDocs.slice(offset, offset + 400).forEach((item) => batch.delete(item.ref));
+            await batch.commit();
+        }
+
+        await admin.auth().deleteUser(uid).catch((error) => {
+            if (error.code !== 'auth/user-not-found') throw error;
+        });
+        const avatarPath = String(userData.avatarPath || '').trim();
+        if (avatarPath) {
+            await admin.storage().bucket().file(avatarPath).delete({ ignoreNotFound: true });
+        }
+        await userRef.delete();
+        return { success: true };
+    } catch (error) {
+        console.error(`Falha ao excluir a conta ${uid}:`, error);
+        throw new functions.https.HttpsError('internal', 'Não foi possível concluir a exclusão da conta. Tente novamente.');
+    }
+});
+
 // Parâmetros e Segredos da v2
 const gmailEmail = defineString("GMAIL_EMAIL", { default: 'blutecnologiasbr@gmail.com' });
 const gmailAppPassword = defineSecret("GMAIL_APP_PASSWORD");

@@ -152,7 +152,7 @@ function formatDate(value) {
 }
 
 export default function PerfilSegurancaScreen({ navigation }) {
-  const { user, currentLoginActivityId } = useContext(AuthContext);
+  const { user, logout, currentLoginActivityId } = useContext(AuthContext);
   const [activities, setActivities] = useState([]);
   const [loadingActivities, setLoadingActivities] = useState(true);
   const [currentPassword, setCurrentPassword] = useState('');
@@ -163,6 +163,8 @@ export default function PerfilSegurancaScreen({ navigation }) {
   const [showConfirm, setShowConfirm] = useState(false);
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   useEffect(() => {
     if (!user) return undefined;
@@ -255,6 +257,55 @@ export default function PerfilSegurancaScreen({ navigation }) {
               Alert.alert('Erro', 'Não foi possível encerrar as outras sessões agora.');
             } finally {
               setLogoutLoading(false);
+            }
+          },
+        },
+      ],
+    );
+  };
+
+  const handleDeleteAccount = () => {
+    const passwordProvider = user?.providerData?.some((provider) => provider.providerId === 'password');
+    const currentUser = getAuth(app).currentUser;
+    if (!currentUser) {
+      Alert.alert('Sessão encerrada', 'Entre novamente para solicitar a exclusão da conta.');
+      return;
+    }
+    if (passwordProvider && !deletePassword) {
+      Alert.alert('Senha necessária', 'Informe sua senha atual para confirmar a exclusão.');
+      return;
+    }
+
+    Alert.alert(
+      'Excluir conta permanentemente?',
+      'Seu acesso e dados do perfil serão removidos. O histórico de solicitações de serviços será mantido como registro institucional. Esta ação não pode ser desfeita.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Excluir conta',
+          style: 'destructive',
+          onPress: async () => {
+            setDeleteLoading(true);
+            try {
+              if (passwordProvider) {
+                const credential = EmailAuthProvider.credential(currentUser.email, deletePassword);
+                await reauthenticateWithCredential(currentUser, credential);
+              }
+              await httpsCallable(functions, 'deleteMyAccount')({});
+              setDeletePassword('');
+              await logout();
+              Alert.alert('Conta excluída', 'Sua conta e os dados de perfil associados foram removidos.');
+            } catch (error) {
+              console.error('Erro ao excluir conta:', error);
+              let message = 'Não foi possível excluir sua conta agora. Tente novamente.';
+              if (error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+                message = 'A senha informada não está correta.';
+              } else if (error.code === 'functions/failed-precondition' || error.code === 'auth/requires-recent-login') {
+                message = 'Por segurança, saia da conta, entre novamente e repita a solicitação.';
+              }
+              Alert.alert('Falha na exclusão', message);
+            } finally {
+              setDeleteLoading(false);
             }
           },
         },
@@ -358,6 +409,28 @@ export default function PerfilSegurancaScreen({ navigation }) {
               </ActivityCard>
             ))
           )}
+
+          <SectionTitle>Excluir conta</SectionTitle>
+          <PortalCard>
+            <HelperText>
+              A exclusão remove seu acesso, perfil, beneficiários cadastrados e dados de interação com notícias. O histórico de solicitações de serviços será mantido como registro institucional.
+            </HelperText>
+            {user?.providerData?.some((provider) => provider.providerId === 'password') ? (
+              <Field>
+                <Label>Senha atual</Label>
+                <PortalInput
+                  value={deletePassword}
+                  onChangeText={setDeletePassword}
+                  secureTextEntry
+                  autoCapitalize="none"
+                  placeholder="Confirme sua senha para excluir"
+                />
+              </Field>
+            ) : null}
+            <OutlineButton onPress={handleDeleteAccount} disabled={deleteLoading}>
+              {deleteLoading ? <ActivityIndicator color="#dc2626" /> : <OutlineButtonText>Excluir minha conta</OutlineButtonText>}
+            </OutlineButton>
+          </PortalCard>
         </Content>
       </Scroll>
     </PortalBackground>
